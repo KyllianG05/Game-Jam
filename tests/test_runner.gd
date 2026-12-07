@@ -35,6 +35,7 @@ func _lancer() -> void:
 	await _test_boss()
 	await _test_infini()
 	await _test_editeur()
+	await _test_editeur_souris()
 	await _test_titre()
 	print("=== TESTS TERMINÉS : %d erreur(s) ===" % erreurs)
 	quit()
@@ -733,6 +734,79 @@ func _test_infini() -> void:
 	await _attendre(10)
 	_verifier(niveau.get("_etat") == "defaite" and gs.record_infini() == distance, "batterie vide : fin de partie, record enregistré (%d m)" % gs.record_infini())
 	await _capture("infini_fin")
+
+
+## Envoie un vrai événement souris à l'écran, à l'endroit d'une position du monde.
+func _souris_monde(scene: Node2D, monde: Vector2, ev: InputEventMouse) -> void:
+	var ecran: Vector2 = scene.get_canvas_transform() * monde
+	ev.position = ecran
+	ev.global_position = ecran
+	root.push_input(ev, true)
+	await _attendre(2)
+
+
+func _clic_monde(scene: Node2D, monde: Vector2, bouton: MouseButton, appui: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = bouton
+	ev.pressed = appui
+	await _souris_monde(scene, monde, ev)
+
+
+func _test_editeur_souris() -> void:
+	print("--- Créateur de niveaux : vrais clics souris ---")
+	gs.carte_editeur = {}
+	gs.ouvrir_editeur()
+	await _attendre(10)
+	var ed: Node2D = current_scene
+	ed.nouvelle_carte(30, 12)
+	await _attendre(3)
+	# Choisir l'outil « Cadeau » en cliquant sur la palette.
+	var bouton_cadeau: Button = ed.get("_boutons_palette")[3]
+	var ev_palette := InputEventMouseButton.new()
+	ev_palette.button_index = MOUSE_BUTTON_LEFT
+	ev_palette.pressed = true
+	ev_palette.position = bouton_cadeau.get_global_rect().get_center()
+	root.push_input(ev_palette, true)
+	await _attendre(2)
+	var relache_palette: InputEventMouseButton = ev_palette.duplicate()
+	relache_palette.pressed = false
+	root.push_input(relache_palette, true)
+	await _attendre(3)
+	_verifier(ed.outil == 3, "clic sur la palette : outil Cadeau choisi")
+	# Clic gauche dans la carte : pose un cadeau.
+	var case_monde := Vector2(5 * 32 + 16, 6 * 32 + 16)
+	var survol := InputEventMouseMotion.new()
+	await _souris_monde(ed, case_monde, survol)
+	await _clic_monde(ed, case_monde, MOUSE_BUTTON_LEFT, true)
+	await _clic_monde(ed, case_monde, MOUSE_BUTTON_LEFT, false)
+	_verifier(ed.case(5, 6) == "c", "clic gauche dans la carte : un cadeau est posé (« %s »)" % ed.case(5, 6))
+	# Clic maintenu + glisser : on dessine une ligne de sol.
+	ed.choisir_outil(0)
+	await _clic_monde(ed, Vector2(8 * 32 + 16, 4 * 32 + 16), MOUSE_BUTTON_LEFT, true)
+	for c in range(9, 13):
+		var glisse := InputEventMouseMotion.new()
+		glisse.button_mask = MOUSE_BUTTON_MASK_LEFT
+		await _souris_monde(ed, Vector2(c * 32 + 16, 4 * 32 + 16), glisse)
+	await _clic_monde(ed, Vector2(12 * 32 + 16, 4 * 32 + 16), MOUSE_BUTTON_LEFT, false)
+	_verifier((ed.lignes[4] as String).substr(8, 5) == "=====", "clic maintenu : on dessine une ligne de sol (%s)" % (ed.lignes[4] as String).substr(8, 5))
+	# Clic droit : efface.
+	await _clic_monde(ed, case_monde, MOUSE_BUTTON_RIGHT, true)
+	await _clic_monde(ed, case_monde, MOUSE_BUTTON_RIGHT, false)
+	_verifier(ed.case(5, 6) == ".", "clic droit : la case est effacée")
+	# Molette : change d'outil.
+	await _clic_monde(ed, case_monde, MOUSE_BUTTON_WHEEL_DOWN, true)
+	await _clic_monde(ed, case_monde, MOUSE_BUTTON_WHEEL_DOWN, false)
+	_verifier(ed.outil == 1, "molette : outil suivant")
+	# Clavier : touche 3 = cadeau, et la vue se déplace avec D.
+	await _touche(KEY_3, false)
+	_verifier(ed.outil == 2, "touche 3 : 3e outil")
+	var cam_x: float = ed.get("_camera").position.x
+	Input.action_press("move_right")
+	await _attendre(20)
+	Input.action_release("move_right")
+	_verifier(ed.get("_camera").position.x > cam_x + 50.0, "D déplace la vue")
+	await _capture("editeur_souris")
+	gs.carte_editeur = {}
 
 
 func _test_editeur() -> void:
