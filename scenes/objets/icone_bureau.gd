@@ -28,6 +28,10 @@ const NOMS_TAILLES := ["Petites icônes", "Icônes moyennes", "Grandes icônes"]
 			_appliquer_taille()
 
 
+## Icône secrète : la copier débloque la console.
+var secret := false
+
+
 func _ready() -> void:
 	$Label.text = nom
 	$Sprite.texture = Art.icone(type)

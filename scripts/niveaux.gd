@@ -19,6 +19,7 @@ extends RefCounted
 ##   A  antivirus (patrouille, fonce sur le lutin, impossible à supprimer)
 ##   K  post-it avec un mot de passe (ouvre un dossier verrouillé)
 ##   D  dossier verrouillé (mur ; les cases D collées s'ouvrent ensemble)
+##   @  icône secrète : la copier débloque une console (barre des tâches)
 ##   f  ventilateur (souffle sur 5 cases)   F  gros ventilateur (8 cases)
 ##
 ## Options d'un niveau : "bugs": [...] => bugs aléatoires qui se déclenchent régulièrement :
@@ -124,8 +125,8 @@ const LISTE := [
 			"k............n....K.",
 			"...........-----.--.",
 			"........cA..........",
-			".......####.........",
-			"...b................",
+			".....@.####.........",
+		"...b...............",
 			"...----.............",
 			"..................ck",
 			"........----....---.",

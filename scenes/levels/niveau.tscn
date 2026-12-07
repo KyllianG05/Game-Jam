@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://scenes/ui/selection.gd" id="4_selection"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ecran_crt.tscn" id="5_crt"]
+[ext_resource type="Script" path="res://scenes/ui/fond_anime.gd" id="6_fond"]
 
 [node name="Niveau" type="Node2D"]
 script = ExtResource("1_niveau")
@@ -17,6 +18,12 @@ offset_right = 640.0
 offset_bottom = 360.0
 mouse_filter = 2
 expand_mode = 1
+
+[node name="FondAnime" type="Control" parent="Fond"]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+script = ExtResource("6_fond")
 
 [node name="Texte" type="Label" parent="Fond"]
 modulate = Color(1, 1, 1, 0.1)

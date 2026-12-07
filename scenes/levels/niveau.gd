@@ -29,6 +29,8 @@ const DEGATS := 8.0
 ## Bugs aléatoires : un bug toutes les 9 à 13 secondes (après la fin du précédent).
 const BUG_INTERVALLE := 9.0
 const LAG_RETARD := 0.25
+## Secondes de répit ajoutées après une réparation par la console.
+const IMMUNITE_REPARATION := 6.0
 ## nom => [durée en secondes, titre de la fenêtre d'erreur, message]
 const BUGS := {
 	"lag": [4.0, "Ne répond pas", "PERE_NOEL_FINAL.exe ne répond pas. Les touches arrivent en retard..."],
@@ -54,6 +56,7 @@ const MESSAGES_SPAM := [
 @onready var hud: CanvasLayer = $HUD
 @onready var fond_degrade: TextureRect = $Fond/Degrade
 @onready var fond_texte: Label = $Fond/Texte
+@onready var fond_anime: Control = $Fond/FondAnime
 
 var donnees: Dictionary
 var largeur := 0.0
@@ -69,6 +72,8 @@ var camera_libre := false
 var _etat := "jeu"
 var _presse_papier: Node2D = null
 var _cible: Node2D = null
+## Cible verrouillée au clic droit (utilisée par la console).
+var _verrou: Node2D = null
 var _boutons: Array = []
 var _cadeaux_total := 0
 var _cadeaux_ramasses := 0
@@ -115,6 +120,10 @@ func _ready() -> void:
 	_preparer_camera()
 
 	hud.maj_infos("", 0)
+	hud.commande_soumise.connect(_sur_commande)
+	hud.console_basculee.connect(_sur_console_basculee)
+	if GameState.console_debloquee and GameState.mode == "histoire":
+		hud.activer_console()
 	_maj_objectif()
 	hud.temps_affiche = GameState.temps_total
 	if donnees.get("infini", false) or GameState.mode == "perso":
@@ -212,6 +221,12 @@ func _construire_carte(carte: Array, decalage: int) -> void:
 					var voisin_droite := c + 1 < ligne.length() and ligne[c + 1] == "#"
 					if voisin_gauche or voisin_droite:
 						icone.get_node("Label").visible = false
+				"@":
+					var secret := SCENE_ICONE.instantiate()
+					secret.nom = "Ne_pas_ouvrir.exe"
+					secret.type = "fichier"
+					secret.secret = true
+					_placer(secret, centre)
 				"c":
 					var cadeau := _placer(SCENE_CADEAU.instantiate(), centre)
 					cadeau.ramasse.connect(_sur_cadeau_ramasse)
@@ -338,6 +353,8 @@ func _process(delta: float) -> void:
 		camera.global_position = lutin.global_position + Vector2(0, -24)
 
 	_delai_msg_dossier = maxf(_delai_msg_dossier - delta, 0.0)
+	var debuff_actif := _etat == "jeu" and bug_actuel != "" and bug_actuel != "lag"
+	fond_anime.maj(delta, BUGS[bug_actuel][1] if debuff_actif else "", BUGS[bug_actuel][2] if debuff_actif else "")
 	if _etat != "jeu":
 		selection.cible = null
 		selection.montrer_apercu = false
@@ -362,7 +379,7 @@ func _process(delta: float) -> void:
 			return
 
 	_cible = _objet_sous_souris()
-	selection.cible = _cible
+	selection.cible = _cible_visee()
 	selection.montrer_apercu = _presse_papier != null and _cible == null
 	if _presse_papier != null:
 		selection.taille_apercu = _presse_papier.taille()
@@ -398,9 +415,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		var bouton := event as InputEventMouseButton
 		if bouton.button_index == MOUSE_BUTTON_LEFT:
 			if bouton.pressed:
+				_activer_secret_au_clic()
 				commencer_glisser()
 			else:
 				lacher()
+		elif bouton.pressed and bouton.button_index == MOUSE_BUTTON_RIGHT:
+			_verrouiller_cible()
 		elif bouton.pressed and bouton.button_index == MOUSE_BUTTON_WHEEL_UP:
 			changer_taille(1)
 		elif bouton.pressed and bouton.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -615,7 +635,10 @@ func commencer_glisser() -> void:
 	if objet == null:
 		return
 	if not objet.is_in_group("copiable") or objet.is_in_group("cadeau"):
-		if objet.is_in_group("antivirus"):
+		if objet.is_in_group("selectionnable") and not objet.is_in_group("cadeau") and not objet.is_in_group("sortie"):
+			_verrou = objet
+			hud.afficher_message("Cible sélectionnée : « %s ». Tape kill dans la console." % _nom_objet(objet), 2.2)
+		elif objet.is_in_group("antivirus"):
 			hud.afficher_message("L'antivirus refuse d'être déplacé. Il est très attaché à son bout de bureau.")
 		elif objet.is_in_group("dossier_verrouille"):
 			hud.afficher_message("Dossier verrouillé : impossible de le déplacer.")
@@ -862,6 +885,104 @@ func _batterie_insuffisante() -> void:
 	hud.afficher_message("Erreur : batterie insuffisante pour cette opération.")
 
 
+# --- Console cachée ---------------------------------------------------------
+
+func _sur_console_basculee(ouverte: bool) -> void:
+	# Pendant que la console est ouverte, le lutin est figé.
+	if _etat == "jeu":
+		lutin.set_physics_process(not ouverte)
+
+
+func _sur_commande(texte: String) -> void:
+	var mots := texte.strip_edges().to_lower().split(" ", false)
+	if mots.is_empty():
+		return
+	match mots[0]:
+		"aide", "help":
+			hud.ecrire_console("kill : supprime la cible (clic droit pour la verrouiller)")
+			hud.ecrire_console("reparer [bug] : retire le bug en cours, batterie x2 pendant 20 s")
+			hud.ecrire_console("bug : affiche le bug en cours    cible : affiche la cible    cls : efface")
+		"kill":
+			_tuer_cible()
+		"reparer":
+			_reparer(mots[1] if mots.size() > 1 else "")
+		"bug":
+			hud.ecrire_console("Bug en cours : %s" % (bug_actuel if bug_actuel != "" else "aucun"))
+		"cible":
+			var cible := _cible_visee()
+			hud.ecrire_console("Cible : %s" % (_nom_objet(cible) if cible != null else "aucune"))
+		"cls":
+			hud.vider_console()
+		_:
+			hud.ecrire_console("Commande inconnue. Tape « aide ».")
+
+
+func _reparer(nom: String) -> void:
+	if bug_actuel == "":
+		hud.ecrire_console("Aucun bug en cours.")
+		return
+	if nom != "" and nom != bug_actuel:
+		hud.ecrire_console("Le bug en cours est « %s », pas « %s »." % [bug_actuel, nom])
+		return
+	var retire := bug_actuel
+	_fin_bug()
+	_timer_bug += IMMUNITE_REPARATION
+	GameState.accelerer_drain(20.0)
+	hud.ecrire_console("%s retiré. Batterie consommée x2 pendant 20 s." % retire)
+
+
+func _tuer_cible() -> void:
+	var cible := _cible_visee()
+	if cible == null:
+		hud.ecrire_console("Aucune cible. Vise un objet ou verrouille-le avec le clic droit.")
+		return
+	if cible.is_in_group("cadeau") or cible.is_in_group("sortie"):
+		hud.ecrire_console("Accès refusé : processus protégé par le Pôle Nord.")
+		return
+	if not GameState.consommer_pouvoir("kill"):
+		hud.ecrire_console("Erreur : batterie insuffisante.")
+		return
+	var nom := _nom_objet(cible)
+	if cible.has_method("supprimer"):
+		cible.supprimer()
+	else:
+		# Antivirus et autres : pas de méthode supprimer(), on les retire proprement.
+		cible.set_meta("supprime", true)
+		cible.remove_from_group("selectionnable")
+		cible.queue_free()
+	hud.ecrire_console("kill : « %s » terminé." % nom)
+	_cible = null
+	_verrou = null
+
+
+## Clic droit : verrouille la cible visée (second clic : déverrouille).
+func _verrouiller_cible() -> void:
+	if _cible == null or _cible == _verrou:
+		_verrou = null
+	else:
+		_verrou = _cible
+
+
+func _cible_visee() -> Node2D:
+	if is_instance_valid(_verrou) and not _verrou.has_meta("supprime"):
+		return _verrou
+	return _cible
+
+
+## Le secret se débloque par un clic sur l'icône, pas par une copie.
+func _activer_secret_au_clic() -> void:
+	if _cible == null or _cible.get("secret") != true:
+		return
+	if GameState.debloquer_console():
+		hud.activer_console()
+		hud.afficher_message("Fichier secret ouvert : une console est apparue dans la barre des tâches !", 5.0)
+
+
+func _nom_objet(o: Node) -> String:
+	var nom: Variant = o.get("nom")
+	return str(nom) if nom != null else o.name
+
+
 func _popup_surprise() -> void:
 	var centre_vue := camera.get_screen_center_position()
 	for essai in 15:
@@ -929,7 +1050,7 @@ func _decrire(o: Node) -> Dictionary:
 		return {}
 	var p: Vector2 = o.position
 	if o.has_method("taille_pour"):
-		return {"k": "icone", "p": p, "nom": o.nom, "type": o.type, "taille": o.niveau_taille, "label": o.get_node("Label").visible}
+		return {"k": "icone", "p": p, "nom": o.nom, "type": o.type, "taille": o.niveau_taille, "label": o.get_node("Label").visible, "secret": o.secret}
 	if o.is_in_group("popup"):
 		return {"k": "popup", "p": p, "nom": o.nom, "texte": o.texte}
 	if o.is_in_group("cadeau"):
@@ -1022,6 +1143,7 @@ func _recreer(d: Dictionary) -> void:
 			var icone := SCENE_ICONE.instantiate()
 			icone.nom = d["nom"]
 			icone.type = d["type"]
+			icone.secret = d["secret"]
 			icone.niveau_taille = d["taille"]
 			_placer(icone, p)
 			icone.get_node("Label").visible = d["label"]

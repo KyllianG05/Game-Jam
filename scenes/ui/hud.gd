@@ -1,6 +1,15 @@
 extends CanvasLayer
 ## Interface : barre de titre, barre des tâches, messages d'erreur,
-## carte de titre du niveau, écrans de fin.
+## carte de titre du niveau, écrans de fin, console cachée.
+
+signal commande_soumise(texte: String)
+signal console_basculee(ouverte: bool)
+
+var _bouton_console: Button
+var _panneau_console: ColorRect
+var _sortie_console: Label
+var _saisie: LineEdit
+var _lignes_console: Array[String] = []
 
 @onready var titre_fenetre: Label = $BarreTitre/Titre
 @onready var label_batterie: Label = $BarreTitre/LabelBatterie
@@ -25,6 +34,7 @@ func _ready() -> void:
 	carte_titre.visible = false
 	ecran_fin.visible = false
 	_sur_batterie_changee(GameState.batterie)
+	_construire_console()
 
 
 func _process(delta: float) -> void:
@@ -175,3 +185,99 @@ func _sur_batterie_changee(valeur: float) -> void:
 	label_batterie.text = "Batterie : %d %%" % ceili(valeur)
 	var couleur := Color.WHITE if valeur > 20.0 else Color(1, 0.35, 0.35)
 	label_batterie.add_theme_color_override("font_color", couleur)
+
+
+# --- Console cachée -------------------------------------------------------
+
+func _construire_console() -> void:
+	label_infos.offset_left = 140.0
+
+	_bouton_console = Button.new()
+	_bouton_console.text = "Console"
+	_bouton_console.position = Vector2(56, 2)
+	_bouton_console.size = Vector2(76, 16)
+	_bouton_console.add_theme_font_size_override("font_size", 8)
+	_bouton_console.visible = false
+	_bouton_console.pressed.connect(basculer_console)
+	$BarreTaches.add_child(_bouton_console)
+
+	_panneau_console = ColorRect.new()
+	_panneau_console.position = Vector2(110, 150)
+	_panneau_console.size = Vector2(420, 180)
+	_panneau_console.color = Color(0.06, 0.14, 0.48)
+	_panneau_console.visible = false
+	add_child(_panneau_console)
+
+	var titre := Label.new()
+	titre.text = "Invite de commandes - tape « aide »"
+	titre.position = Vector2(4, 1)
+	titre.size = Vector2(412, 14)
+	titre.add_theme_font_size_override("font_size", 8)
+	_panneau_console.add_child(titre)
+
+	var fond := ColorRect.new()
+	fond.position = Vector2(2, 16)
+	fond.size = Vector2(416, 162)
+	fond.color = Color(0.03, 0.03, 0.05)
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panneau_console.add_child(fond)
+
+	_sortie_console = Label.new()
+	_sortie_console.position = Vector2(6, 4)
+	_sortie_console.size = Vector2(408, 124)
+	_sortie_console.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_sortie_console.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_sortie_console.add_theme_font_size_override("font_size", 8)
+	_sortie_console.add_theme_color_override("font_color", Color(0.6, 1.0, 0.6))
+	fond.add_child(_sortie_console)
+
+	_saisie = LineEdit.new()
+	_saisie.position = Vector2(6, 132)
+	_saisie.size = Vector2(408, 20)
+	_saisie.placeholder_text = "C:\\> "
+	_saisie.add_theme_font_size_override("font_size", 8)
+	_saisie.text_submitted.connect(_sur_saisie)
+	_saisie.gui_input.connect(_sur_saisie_gui)
+	fond.add_child(_saisie)
+
+	ecrire_console("Microsoft(R) Console 2009. Tape « aide ».")
+
+
+func activer_console() -> void:
+	_bouton_console.visible = true
+
+
+func basculer_console() -> void:
+	if not _bouton_console.visible:
+		return
+	var ouvrir := not _panneau_console.visible
+	_panneau_console.visible = ouvrir
+	if ouvrir:
+		_saisie.grab_focus()
+	else:
+		_saisie.release_focus()
+	console_basculee.emit(ouvrir)
+
+
+func ecrire_console(ligne: String) -> void:
+	_lignes_console.append(ligne)
+	while _lignes_console.size() > 9:
+		_lignes_console.pop_front()
+	_sortie_console.text = "\n".join(PackedStringArray(_lignes_console))
+
+
+func vider_console() -> void:
+	_lignes_console.clear()
+	_sortie_console.text = ""
+
+
+func _sur_saisie(texte: String) -> void:
+	ecrire_console("C:\\> " + texte)
+	_saisie.clear()
+	commande_soumise.emit(texte)
+
+
+func _sur_saisie_gui(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		basculer_console()
+		get_viewport().set_input_as_handled()

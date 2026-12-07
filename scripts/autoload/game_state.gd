@@ -18,6 +18,7 @@ const COUT_POUVOIRS := {
 	"delete": 4.0,
 	"glisser": 3.0,
 	"taille": 2.0,
+	"kill": 5.0,
 }
 
 ## Pourcentage perdu chaque seconde (réglé par chaque niveau).
@@ -33,6 +34,11 @@ var temps_total: float = 0.0
 var corbeille_total: int = 0
 var plantages_total: int = 0
 var redemarrages: int = 0
+## Console cachée : débloquée en copiant l'icône secrète du niveau 3.
+var console_debloquee: bool = false
+## Secondes restantes pendant lesquelles la batterie se vide plus vite (aide de la console).
+var drain_accelere := 0.0
+const FACTEUR_DRAIN_ACCELERE := 2.0
 ## Pour les tests : remplace les données du niveau (Dictionary) si défini.
 var niveau_test: Variant = null
 
@@ -40,7 +46,9 @@ var niveau_test: Variant = null
 func _process(delta: float) -> void:
 	flash_glitch = maxf(flash_glitch - delta * 2.5, 0.0)
 	if en_jeu:
-		_modifier_batterie(-decharge_par_seconde * delta)
+		var facteur := FACTEUR_DRAIN_ACCELERE if drain_accelere > 0.0 else 1.0
+		drain_accelere = maxf(drain_accelere - delta, 0.0)
+		_modifier_batterie(-decharge_par_seconde * facteur * delta)
 
 
 # --- Progression ----------------------------------------------------------
@@ -51,7 +59,16 @@ func nouvelle_partie() -> void:
 	corbeille_total = 0
 	plantages_total = 0
 	redemarrages = 0
+	console_debloquee = false
 	get_tree().change_scene_to_file(SCENE_NIVEAU)
+
+
+## Renvoie true uniquement la première fois (pour afficher le message une seule fois).
+func debloquer_console() -> bool:
+	if console_debloquee:
+		return false
+	console_debloquee = true
+	return true
 
 
 func niveau_suivant() -> void:
@@ -71,6 +88,10 @@ func retour_titre() -> void:
 
 
 # --- Batterie -------------------------------------------------------------
+
+func accelerer_drain(duree: float) -> void:
+	drain_accelere = duree
+
 
 ## Essaie de payer un pouvoir. Renvoie false s'il n'y a plus assez de batterie.
 func consommer_pouvoir(nom: String) -> bool:
