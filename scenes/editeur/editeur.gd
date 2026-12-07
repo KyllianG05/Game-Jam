@@ -208,13 +208,14 @@ func choisir_outil(i: int) -> void:
 		(_boutons_palette[j] as Button).modulate = Color(1.0, 1.0, 0.4) if j == outil else Color(0.8, 0.8, 0.8)
 
 
-func _case_sous_souris() -> Vector2i:
-	var p := get_global_mouse_position()
+func _case_sous_souris(position_ecran: Variant = null) -> Vector2i:
+	# Position de l'événement (convertie de l'écran vers la carte), sinon celle de la souris.
+	var p: Vector2 = get_global_mouse_position() if position_ecran == null else get_canvas_transform().affine_inverse() * (position_ecran as Vector2)
 	return Vector2i(floori(p.x / T), floori(p.y / T))
 
 
-func _peindre() -> void:
-	var cs := _case_sous_souris()
+func _peindre(position_ecran: Vector2) -> void:
+	var cs := _case_sous_souris(position_ecran)
 	poser(cs.x, cs.y, TUILES[outil][0] if _peinture == 1 else ".")
 
 
@@ -228,10 +229,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif b.button_index == MOUSE_BUTTON_LEFT or b.button_index == MOUSE_BUTTON_RIGHT:
 			_peinture = (1 if b.button_index == MOUSE_BUTTON_LEFT else 2) if b.pressed else 0
 			if _peinture != 0:
-				_peindre()
+				_peindre(event.position)
 		return
 	if event is InputEventMouseMotion and _peinture != 0:
-		_peindre()
+		_peindre(event.position)
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k := event as InputEventKey
@@ -349,6 +350,8 @@ func _construire_interface() -> void:
 	var couleur := ColorRect.new()
 	couleur.color = Color(0.03, 0.08, 0.12)
 	couleur.size = Vector2(640, 360)
+	# Le fond ne doit pas « manger » les clics : sinon on ne peut pas dessiner.
+	couleur.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fond.add_child(couleur)
 	add_child(fond)
 
