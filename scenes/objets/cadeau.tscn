@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/objets/cadeau.gd" id="1_cadeau"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cadeau"]
+size = Vector2(18, 18)
+
+[node name="Cadeau" type="Area2D" groups=["cadeau", "selectionnable"]]
+script = ExtResource("1_cadeau")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_cadeau")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)

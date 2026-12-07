@@ -1,0 +1,5 @@
+.godot/
+*.tmp
+export/
+# Captures générées par les tests automatiques
+tests/captures/*.png

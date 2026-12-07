@@ -1,0 +1,26 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ennemis/spam.gd" id="1_spam"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_spam"]
+size = Vector2(20, 16)
+
+[node name="Spam" type="Area2D" groups=["selectionnable", "spam", "supprimable"]]
+script = ExtResource("1_spam")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_spam")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+
+[node name="Label" type="Label" parent="."]
+offset_left = -20.0
+offset_top = -24.0
+offset_right = 20.0
+offset_bottom = -13.0
+theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 8
+text = "SPAM"
+horizontal_alignment = 1

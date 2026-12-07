@@ -1,0 +1,26 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/objets/sortie.gd" id="1_sortie"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sortie"]
+size = Vector2(30, 34)
+
+[node name="Sortie" type="Area2D" groups=["selectionnable", "sortie"]]
+script = ExtResource("1_sortie")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_sortie")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+
+[node name="Label" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -30.0
+offset_right = 40.0
+offset_bottom = -18.0
+theme_override_colors/font_color = Color(1, 1, 0.6, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 8
+text = "Traineau.exe"
+horizontal_alignment = 1

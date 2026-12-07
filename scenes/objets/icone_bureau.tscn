@@ -1,0 +1,27 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/objets/icone_bureau.gd" id="1_icone"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_icone"]
+size = Vector2(32, 30)
+
+[node name="IconeBureau" type="StaticBody2D" groups=["copiable", "selectionnable", "supprimable"]]
+script = ExtResource("1_icone")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_icone")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+
+[node name="Label" type="Label" parent="."]
+offset_left = -45.0
+offset_top = 16.0
+offset_right = 45.0
+offset_bottom = 28.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 8
+text = "Dossier"
+horizontal_alignment = 1
+text_overrun_behavior = 3

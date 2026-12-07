@@ -1,0 +1,61 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/niveau.gd" id="1_niveau"]
+[ext_resource type="PackedScene" path="res://scenes/player/lutin.tscn" id="2_lutin"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://scenes/ui/selection.gd" id="4_selection"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ecran_crt.tscn" id="5_crt"]
+
+[node name="Niveau" type="Node2D"]
+script = ExtResource("1_niveau")
+
+[node name="Fond" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Degrade" type="TextureRect" parent="Fond"]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Texte" type="Label" parent="Fond"]
+modulate = Color(1, 1, 1, 0.1)
+offset_left = 20.0
+offset_top = 120.0
+offset_right = 620.0
+offset_bottom = 180.0
+theme_override_font_sizes/font_size = 40
+text = "JOYEUX NOËL 2009"
+horizontal_alignment = 2
+
+[node name="Neige" type="CPUParticles2D" parent="Fond"]
+position = Vector2(320, 10)
+amount = 70
+lifetime = 9.0
+preprocess = 9.0
+emission_shape = 3
+emission_rect_extents = Vector2(330, 1)
+direction = Vector2(0, 1)
+spread = 20.0
+gravity = Vector2(0, 6)
+initial_velocity_min = 12.0
+initial_velocity_max = 28.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color = Color(1, 1, 1, 0.8)
+
+[node name="Objets" type="Node2D" parent="."]
+
+[node name="Lutin" parent="." instance=ExtResource("2_lutin")]
+
+[node name="Camera" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0
+
+[node name="Selection" type="Node2D" parent="."]
+z_index = 50
+script = ExtResource("4_selection")
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="EcranCRT" parent="." instance=ExtResource("5_crt")]

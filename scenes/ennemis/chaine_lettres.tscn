@@ -1,0 +1,26 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ennemis/chaine_lettres.gd" id="1_chaine"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_chaine"]
+size = Vector2(32, 30)
+
+[node name="ChaineLettres" type="StaticBody2D" groups=["chaine", "selectionnable", "supprimable"]]
+script = ExtResource("1_chaine")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_chaine")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+
+[node name="Label" type="Label" parent="."]
+offset_left = -40.0
+offset_top = 14.0
+offset_right = 40.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(1, 0.5, 0.5, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 7
+text = "FW: FW: FW: à lire"
+horizontal_alignment = 1

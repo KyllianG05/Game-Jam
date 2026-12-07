@@ -1,0 +1,40 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/boss/bouton_reporter.gd" id="1_bouton"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bouton"]
+size = Vector2(40, 24)
+
+[node name="BoutonReporter" type="Area2D" groups=["bouton_reporter"]]
+z_index = 5
+script = ExtResource("1_bouton")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_bouton")
+
+[node name="Bord" type="ColorRect" parent="."]
+offset_left = -22.0
+offset_top = -9.0
+offset_right = 22.0
+offset_bottom = 9.0
+mouse_filter = 2
+color = Color(0.1, 0.1, 0.1, 1)
+
+[node name="Fond" type="ColorRect" parent="."]
+offset_left = -21.0
+offset_top = -8.0
+offset_right = 21.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.95, 0.85, 0.3, 1)
+
+[node name="Label" type="Label" parent="."]
+offset_left = -22.0
+offset_top = -9.0
+offset_right = 22.0
+offset_bottom = 9.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 8
+text = "Reporter"
+horizontal_alignment = 1
+vertical_alignment = 1

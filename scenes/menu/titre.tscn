@@ -1,0 +1,127 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/menu/titre.gd" id="1_titre"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ecran_crt.tscn" id="2_crt"]
+
+[node name="Titre" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_titre")
+
+[node name="Fond" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Demarrage" type="Label" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 624.0
+offset_bottom = 344.0
+theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+theme_override_font_sizes/font_size = 10
+text = "..."
+
+[node name="BlocTitre" type="Control" parent="."]
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 360.0
+
+[node name="FondBleu" type="ColorRect" parent="BlocTitre"]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0, 0.45, 0.47, 1)
+
+[node name="Fenetre" type="ColorRect" parent="BlocTitre"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 40.0
+offset_right = 560.0
+offset_bottom = 300.0
+color = Color(0.06, 0.14, 0.48, 1)
+
+[node name="Interieur" type="ColorRect" parent="BlocTitre/Fenetre"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 16.0
+offset_right = 478.0
+offset_bottom = 258.0
+color = Color(0.86, 0.84, 0.79, 1)
+
+[node name="BarreTitre" type="Label" parent="BlocTitre/Fenetre"]
+layout_mode = 0
+offset_left = 6.0
+offset_right = 470.0
+offset_bottom = 16.0
+theme_override_font_sizes/font_size = 8
+text = "PERE_NOEL_FINAL_v2_VRAIFINAL(3).exe  (Ne répond pas)"
+vertical_alignment = 1
+
+[node name="NomJeu" type="Label" parent="BlocTitre"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 70.0
+offset_right = 560.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(0.8, 0.1, 0.15, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.4, 0.15, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 32
+text = "MERRY CRASHMAS"
+horizontal_alignment = 1
+
+[node name="SousTitre" type="Label" parent="BlocTitre"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 112.0
+offset_right = 560.0
+offset_bottom = 128.0
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 9
+text = "Lutin_404 contre l'ordinateur de Mamie"
+horizontal_alignment = 1
+
+[node name="Lutin" type="TextureRect" parent="BlocTitre"]
+layout_mode = 0
+offset_left = 284.0
+offset_top = 136.0
+offset_right = 356.0
+offset_bottom = 232.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Appuyez" type="Label" parent="BlocTitre"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 244.0
+offset_right = 560.0
+offset_bottom = 260.0
+theme_override_colors/font_color = Color(0.06, 0.14, 0.48, 1)
+theme_override_font_sizes/font_size = 11
+text = "Appuyez sur Entrée"
+horizontal_alignment = 1
+
+[node name="Credits" type="Label" parent="BlocTitre"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 270.0
+offset_right = 560.0
+offset_bottom = 296.0
+theme_override_colors/font_color = Color(0.3, 0.3, 0.3, 1)
+theme_override_font_sizes/font_size = 7
+text = "5 niveaux  -  Q/D bouger  -  Z sauter  -  Souris + Ctrl+C / Ctrl+V / Suppr / Ctrl+Z
+Échap pendant une partie : retour à ce menu"
+horizontal_alignment = 1
+
+[node name="EcranCRT" parent="." instance=ExtResource("2_crt")]

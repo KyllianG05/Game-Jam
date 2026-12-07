@@ -1,0 +1,77 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/boss/mise_a_jour.gd" id="1_boss"]
+
+[node name="MiseAJour" type="Node2D"]
+z_index = -1
+script = ExtResource("1_boss")
+
+[node name="Fenetre" type="Node2D" parent="."]
+
+[node name="Cadre" type="ColorRect" parent="Fenetre"]
+offset_left = 50.0
+offset_top = 30.0
+offset_right = 590.0
+offset_bottom = 92.0
+mouse_filter = 2
+color = Color(0.02, 0.06, 0.25, 1)
+
+[node name="TitreBarre" type="ColorRect" parent="Fenetre"]
+offset_left = 51.0
+offset_top = 31.0
+offset_right = 589.0
+offset_bottom = 43.0
+mouse_filter = 2
+color = Color(0.1, 0.25, 0.75, 1)
+
+[node name="Titre" type="Label" parent="Fenetre/TitreBarre"]
+layout_mode = 0
+offset_left = 4.0
+offset_right = 500.0
+offset_bottom = 12.0
+theme_override_font_sizes/font_size = 8
+text = "Mise à jour de Fenêtres 98  -  NE PAS ÉTEINDRE L'ORDINATEUR"
+vertical_alignment = 1
+
+[node name="Fond" type="ColorRect" parent="Fenetre"]
+offset_left = 51.0
+offset_top = 43.0
+offset_right = 589.0
+offset_bottom = 91.0
+mouse_filter = 2
+color = Color(0.86, 0.84, 0.79, 1)
+
+[node name="Etape" type="Label" parent="Fenetre"]
+offset_left = 60.0
+offset_top = 45.0
+offset_right = 580.0
+offset_bottom = 59.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 8
+text = "Installation de la mise à jour 1 sur 247..."
+
+[node name="BarreFond" type="ColorRect" parent="Fenetre"]
+offset_left = 61.0
+offset_top = 62.0
+offset_right = 579.0
+offset_bottom = 76.0
+mouse_filter = 2
+color = Color(0.3, 0.3, 0.3, 1)
+
+[node name="Barre" type="ColorRect" parent="Fenetre/BarreFond"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 2.0
+offset_bottom = 13.0
+mouse_filter = 2
+color = Color(0.1, 0.75, 0.25, 1)
+
+[node name="Avertissement" type="Label" parent="Fenetre"]
+offset_left = 60.0
+offset_top = 77.0
+offset_right = 580.0
+offset_bottom = 90.0
+theme_override_colors/font_color = Color(0.6, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 7
+text = "Votre ordinateur va redémarrer plusieurs fois. Ou une seule, très fort."

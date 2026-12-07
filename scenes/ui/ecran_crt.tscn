@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/ecran_crt.gd" id="1_crt"]
+[ext_resource type="Shader" path="res://shaders/corruption.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("2_shader")
+shader_parameter/intensite = 0.0
+
+[node name="EcranCRT" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_crt")
+
+[node name="Rect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_crt")
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
