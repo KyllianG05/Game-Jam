@@ -1,7 +1,12 @@
-# PERE_NOEL_FINAL_v2_VRAIFINAL(3).exe — Merry CrashMas
+# Merry CrashMas
 
-> 24 décembre, 23:12. Le logiciel de livraison du Père Noël tourne sur le vieil ordinateur
-> de Mamie Josette. Lutin_404 doit traverser 5 niveaux avant que la batterie meure.
+Un jeu de plateforme en pixel art, réalisé en Game Jam en TEC 3. Le logiciel de livraison du Père Noël tourne sur le vieil ordinateur de Mamie Josette : Lutin_404 doit traverser les niveaux avant que la batterie ne meure.
+
+## Auteurs
+
+- Titouan GASSIER
+- Kyllian GARCIA
+- Julien (nom de famille à compléter)
 
 ## Lancer le jeu
 
@@ -32,26 +37,31 @@ sauvegarde : position, cadeaux, icônes collées, déplacées ou supprimées, en
 et **batterie** (moins 8 % de pénalité). Prendre un chargeur puis mourir ne rapporte donc rien.
 (Au boss : pas de sauvegarde, un coup coûte simplement 8 %.)
 
-## Les modes de jeu (menu de l'écran titre)
+## Modes de jeu
 
-Au menu : Z / S (ou flèches) pour choisir, Entrée ou clic pour valider.
+Dans le menu, Z / S (ou flèches) pour choisir, Entrée ou clic pour valider.
 
-- **Mode Histoire** : les 5 niveaux ci-dessous, environ 10 minutes.
-- **Mode Infini** : le niveau se fabrique tout seul au fur et à mesure (15 tronçons tirés au hasard, de plus en
-  plus durs avec la distance). Il faut aller le plus loin possible vers la droite avant que la batterie meure.
-  Les batteries (+20 %) sont de plus en plus rares, la batterie se vide de plus en plus vite et les bugs arrivent
-  de plus en plus souvent. Chaque cadeau rend 3 %. Pas de point de restauration : un coup coûte 8 % et on
-  réapparaît au début du tronçon. Le record (en mètres, 1 m = 1 case) est enregistré.
-- **Créateur de niveaux** : on dessine sa carte case par case, puis on la joue.
-  - Clic gauche : poser l'outil choisi ; clic droit : effacer.
-  - Molette, touches 1 à 9 ou palette en bas : choisir l'outil (sol, icône, cadeau, ennemis, ventilateur...).
-  - Z Q S D ou flèches : déplacer la vue.
-  - Boutons : largeur et hauteur de la carte, bugs aléatoires oui / non, vider, recharger.
-  - Entrée (ou « Tester ») : jouer la carte. Il faut un départ (L) et une sortie (E).
-    À la fin (ou avec Échap), on revient dans l'éditeur.
-  - La carte est enregistrée automatiquement (Ctrl+S pour le faire à la main).
+- **Histoire** : les 5 niveaux ci-dessous, une dizaine de minutes.
+- **Infini** : le niveau se construit au fur et à mesure, avec des tronçons tirés au hasard. Plus on va loin, plus c'est dur : les chargeurs (+20 %) se font rares, la batterie se vide plus vite et les bugs arrivent plus souvent. Chaque cadeau rend 3 %. Pas de point de restauration : un coup coûte 8 % et on repart au début du tronçon. Le record (en mètres) est enregistré. Les tronçons créés dans l'éditeur peuvent y apparaître.
+- **Créateur de niveaux** : on dessine sa carte case par case, puis on la teste.
 
-## Les 5 niveaux (environ 10 minutes au total)
+### Créateur de niveaux
+
+- Clic gauche : poser l'outil ; clic droit : effacer.
+- Molette, touches 1 à 9 ou palette du bas : changer d'outil.
+- ZQSD ou flèches : déplacer la vue.
+- Boutons du haut : largeur, hauteur, bugs aléatoires oui / non, vider, recharger.
+- Entrée ou « Tester » : jouer la carte. Il faut un départ (L) et une sortie (E). À la fin (ou avec Échap), on revient dans l'éditeur.
+- Ctrl+S : enregistrer la carte.
+
+### Tronçons pour le mode infini
+
+Le bouton **Mode tronçon** dessine un tronçon de 16 x 11 cases. La ligne du bas doit être du sol entier, les deux premières colonnes restent vides, et il n'y a ni départ ni sortie.
+
+- Ctrl+S ouvre une fenêtre pour donner un nom. Si le nom existe déjà, le tronçon existant est remplacé.
+- Le bouton **Tronçons** ouvre la liste (20 maximum) : cocher pour activer un tronçon dans le mode infini, **Modifier** pour le reprendre dans l'éditeur (le nom d'origine est proposé à la sauvegarde), **Supprimer**, et **Nouveau** pour repartir d'une feuille vierge.
+
+## Les 5 niveaux
 
 | # | Niveau | Nouveautés |
 |---|---|---|
@@ -61,46 +71,44 @@ Au menu : Z / S (ou flèches) pour choisir, Entrée ou clic pour valider.
 | 4 | **Internet Exploreur** | Murs de pop-ups, pop-ups surprises, antivirus de garde, mot de passe tout en haut, bugs |
 | 5 | **La Mise à jour** (boss) | 6 boutons « Reporter » sous une pluie de .dll, antivirus et bugs |
 
-Mécaniques :
-- 🛡️ **Antivirus** : patrouille, fonce sur le lutin quand il le voit, impossible à supprimer. On lui saute dessus,
-  on le bloque avec une icône, ou on supprime l'icône sous ses pieds pour le faire tomber.
-- 🔑 **Post-it / dossier verrouillé** : le post-it donne un mot de passe de Mamie, qui ouvre un mur de dossiers.
-- 🌀 **Ventilateur** : souffle le lutin vers le haut (S pour se laisser retomber). Une icône collée dans la colonne coupe l'air.
-- 🐞 **Bugs aléatoires** (dès le niveau 2) : toutes les 9 à 13 secondes, une fenêtre d'erreur annonce un bug
-  de quelques secondes (un bandeau rouge affiche le temps restant) :
-  - **Ne répond pas** : l'écran blanchit, les touches arrivent avec un quart de seconde de retard ;
-  - **Touches inversées** : gauche et droite sont échangées ;
-  - **Ça glisse** : le bureau devient une patinoire ;
-  - **Overclocking** : le lutin va beaucoup trop vite ;
-  - **Gravité : Lune** : on saute presque deux fois plus haut (à exploiter !) ;
-  - **Espace coincée** : le lutin saute tout seul ;
-  - **Luminosité 5 %** : tout est noir sauf autour du lutin.
-- 🧱 Les icônes servent aussi de **bouclier** : les mails et les .dll s'écrasent dessus.
+### Mécaniques
 
-Objets communs : 💾 point de restauration (checkpoint), 🔋 chargeur (+25 %), 📝 bloc-notes (conseils).
+- **Antivirus** : il patrouille et fonce sur le lutin quand il le voit. Impossible à supprimer. On peut lui sauter dessus, le bloquer avec une icône, ou supprimer l'icône sous ses pieds pour le faire tomber.
+- **Post-it et dossier verrouillé** : le post-it donne un mot de passe de Mamie, qui ouvre un mur de dossiers.
+- **Ventilateur** : souffle le lutin vers le haut (S pour se laisser retomber). Une icône collée dans la colonne coupe l'air.
+- **Bugs aléatoires** (dès le niveau 2) : toutes les 9 à 13 secondes, une fenêtre d'erreur annonce un bug de quelques secondes, avec un bandeau rouge qui affiche le temps restant :
+  - Ne répond pas : l'écran blanchit, les touches arrivent avec un quart de seconde de retard.
+  - Touches inversées : gauche et droite sont échangées.
+  - Ça glisse : le bureau devient une patinoire.
+  - Overclocking : le lutin va beaucoup trop vite.
+  - Gravité : Lune : on saute presque deux fois plus haut, à exploiter.
+  - Espace coincée : le lutin saute tout seul.
+  - Luminosité 5 % : tout est noir sauf autour du lutin.
+- Les icônes servent aussi de bouclier : les mails et les .dll s'écrasent dessus.
+
+Objets : point de restauration (checkpoint), chargeur (+25 %), bloc-notes (conseils).
 
 ## Structure
 
 ```
-project.godot                  Config, touches, GameState en autoload, démarre sur le titre
+project.godot                  Configuration, touches, autoloads
 scripts/
-  niveaux.gd                   LES 5 NIVEAUX, dessinés en texte (légende en haut du fichier)
+  niveaux.gd                   Les 5 niveaux, dessinés en texte (légende en haut du fichier)
   infini.gd                    Tronçons du mode infini et réglages de difficulté
-  pixel_art.gd                 Transforme des dessins en texte en textures (+ palette)
-  art.gd                       Tous les dessins : lutin, icônes, cadeau, spam, dll...
-  autoload/game_state.gd       Batterie, progression, statistiques de la partie
+  troncons_perso.gd            Tronçons créés dans l'éditeur (sauvegarde, validation)
+  pixel_art.gd                 Transforme des dessins en texte en textures
+  art.gd                       Dessins : lutin, icônes, cadeau, spam, dll...
+  autoload/game_state.gd       Batterie, progression, statistiques
 scenes/
-  menu/titre.*                 Écran titre (faux démarrage) + menu des modes de jeu
-  editeur/                     Créateur de niveaux
-  levels/niveau.*              Scène de niveau générique : construit la carte, caméra, pouvoirs
-  player/lutin.*               Déplacement, saut, correction de coin, Ctrl+Z, animations
-  objets/                      Icône, cadeau, sortie, plateforme mobile, pop-up,
-                               fichier corrompu, bonus (chargeur / checkpoint / note),
-                               post-it, dossier verrouillé, ventilateur
+  menu/titre.*                 Écran titre et menu des modes
+  editeur/                     Créateur de niveaux et tronçons
+  levels/niveau.*              Scène de niveau générique
+  player/lutin.*               Déplacement, saut, Ctrl+Z, animations
+  objets/                      Icône, cadeau, sortie, plateforme, pop-up, bonus...
   ennemis/                     Spam, chaîne de lettres, projectiles, antivirus
-  boss/                        Mise à jour + boutons « Reporter »
-  ui/                          HUD, cadre de sélection, effet de corruption (CRT)
-shaders/corruption.gdshader    Glitch : bandes décalées, couleurs séparées, balayage
+  boss/                        Mise à jour et boutons « Reporter »
+  ui/                          HUD, cadre de sélection, effet CRT
+shaders/corruption.gdshader    Effet de glitch
 tests/                         Tests automatiques
 ```
 
@@ -115,24 +123,20 @@ Règles de saut pour dessiner des niveaux faisables :
 - à la même hauteur : on saute au maximum un trou de 2 cases (3 cases = impossible sans copier-coller).
 - ventilateur : le lutin flotte juste au-dessus du haut de la colonne ; une plateforme à cette hauteur, juste à côté, est atteignable.
 
-## Tests automatiques
+## Tests
 
-Depuis le dossier du projet (adapter le chemin de Godot) :
+Depuis le dossier du projet, avec le binaire de Godot :
 
 ```
-Godot_v4.7.2-stable_win64_console.exe --path . --script res://tests/test_runner.gd
-Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tests/test_clavier.gd
+godot --path . --script res://tests/test_runner.gd
+godot --headless --path . --script res://tests/test_clavier.gd
 ```
 
-`test_runner.gd` vérifie (94 tests) : les sauts avec de vrais appuis clavier, la construction
-des 5 niveaux, chaque pouvoir (dont glisser-déposer et molette), l'antivirus, les mots de passe,
-le ventilateur, chaque bug aléatoire, la sauvegarde au checkpoint, le menu, le mode infini,
-le créateur de niveaux, les dangers, le boss, les écrans de fin et le titre.
-Il enregistre des captures dans `tests/captures/`, dont une vue d'ensemble de chaque niveau.
+`test_runner.gd` couvre les niveaux, les pouvoirs, les bugs, la sauvegarde, les menus, le mode infini et l'éditeur. Il écrit aussi des captures dans `tests/captures/`.
 
 ## Idées pour la suite
 
-1. Sons : bips façon haut-parleur de PC, « ding » d'erreur, *Vive le vent* qui déraille.
-2. Faux crash : un écran d'erreur crédible que le lutin déchire.
-3. Remplacer les dessins de `art.gd` par de vrais sprites PNG.
-4. Sortie du jeu sur le vrai bureau du joueur (nœud `Window`) pour la fin.
+- Sons : bips façon haut-parleur, « ding » d'erreur, *Vive le vent* qui déraille.
+- Faux crash : un écran d'erreur crédible que le lutin déchire.
+- Vrais sprites PNG à la place des dessins de `art.gd`.
+- Sortie vers le vrai bureau du joueur (nœud `Window`) pour la fin.
