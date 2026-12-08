@@ -43,7 +43,6 @@ func _ready() -> void:
 	for e in ENFANTS:
 		var enfant: Dictionary = e.duplicate()
 		enfant["recu"] = false
-		enfant["bulle"] = 0.0
 		_enfants.append(enfant)
 	_creer_interface()
 	_dire("Les enfants attendent leurs cadeaux. Va les voir !", 4.0)
@@ -70,8 +69,6 @@ func _etiquette(parent: Node, texte: String, pos: Vector2, couleur: Color, taill
 
 
 func _process(delta: float) -> void:
-	for enfant in _enfants:
-		enfant["bulle"] = maxf(enfant["bulle"] - delta, 0.0)
 	if not _fin and _message_restant > 0.0:
 		_message_restant -= delta
 		if _message_restant <= 0.0:
@@ -107,7 +104,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_quitter()
 			else:
 				_donner()
-	accept_event()
+	var vue := get_viewport()
+	if vue != null:
+		vue.set_input_as_handled()
 
 
 func _donner() -> void:
@@ -116,11 +115,9 @@ func _donner() -> void:
 		_dire("Approche-toi d'un enfant pour lui donner un cadeau.", 2.0)
 		return
 	enfant["recu"] = true
-	enfant["bulle"] = 2.0
 	_cadeaux -= 1
 	Sfx.jouer("pop")
 	_maj_cadeaux()
-	_dire("%s : « Merci Lutin ! »" % enfant["nom"], 2.0)
 	if _cadeaux == 0:
 		_terminer()
 
@@ -156,7 +153,6 @@ func _quitter() -> void:
 
 
 func _draw() -> void:
-	var police := ThemeDB.fallback_font
 	draw_rect(Rect2(0, 0, 640, 360), Color("008080"))
 	draw_rect(Rect2(20, 10, 600, 336), Color("c0c0c0"))
 	draw_rect(Rect2(20, 10, 600, 20), Color("000080"))
@@ -167,11 +163,11 @@ func _draw() -> void:
 		draw_line(Vector2(SALLE.position.x, y), Vector2(SALLE.end.x, y), Color("235039"))
 	draw_rect(SALLE, Color("404040"), false, 2.0)
 	for enfant in _enfants:
-		_dessiner_enfant(enfant, police)
+		_dessiner_enfant(enfant)
 	draw_texture_rect(PixelArt.texture(LUTIN_DESSUS), Rect2(_lutin - Vector2(12, 12), Vector2(24, 24)), false)
 
 
-func _dessiner_enfant(enfant: Dictionary, police: Font) -> void:
+func _dessiner_enfant(enfant: Dictionary) -> void:
 	var p: Vector2 = enfant["pos"]
 	var recu: bool = enfant["recu"]
 	var tenue: Color = enfant["tenue"]
@@ -188,9 +184,5 @@ func _dessiner_enfant(enfant: Dictionary, police: Font) -> void:
 	draw_rect(Rect2(p.x - 4, p.y - 20, 2, 2), Color("1a1a1a"))
 	draw_rect(Rect2(p.x + 2, p.y - 20, 2, 2), Color("1a1a1a"))
 	draw_rect(Rect2(p.x - 3, p.y - 17, 6, 1), Color("8f1a1a"))
-	draw_string(police, Vector2(p.x - 30, p.y + 15), enfant["nom"], HORIZONTAL_ALIGNMENT_CENTER, 60, 10, Color.WHITE)
 	var teinte := Color.WHITE if recu else Color(0.45, 0.45, 0.45)
 	draw_texture_rect(PixelArt.texture(Art.CADEAU), Rect2(p.x + 12, p.y - 14, 16, 16), false, teinte)
-	if enfant["bulle"] > 0.0:
-		draw_rect(Rect2(p.x - 26, p.y - 48, 52, 15), Color.WHITE)
-		draw_string(police, Vector2(p.x - 26, p.y - 37), "Merci !", HORIZONTAL_ALIGNMENT_CENTER, 52, 10, Color.BLACK)

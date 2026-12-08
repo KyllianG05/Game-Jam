@@ -29,9 +29,10 @@ func _ready() -> void:
 	bloc_titre.visible = false
 	_frames = Art.frames_lutin()
 	lutin.texture = _frames["immobile"]
-	if GameState.retour_depuis_options:
+	if GameState.retour_depuis_options or GameState.intro_faite:
 		GameState.retour_depuis_options = false
 		_afficher_titre()
+	GameState.intro_faite = true
 
 
 func _process(delta: float) -> void:
@@ -59,14 +60,15 @@ func _afficher_titre() -> void:
 const SCENE_OPTIONS := "res://scenes/menu/options.tscn"
 
 const OPTIONS := [
-	["Mode Histoire", "5 niveaux : livrer les cadeaux avant minuit."],
-	["Mode Infini", "Aller le plus loin possible en ramassant des batteries."],
-	["Créateur de niveaux", "Dessiner sa propre carte, puis la jouer."],
-	["Options", "Son (volume, activation) et touches du clavier."],
-	["Quitter", "Éteindre l'ordinateur de Mamie (enfin)."],
+	["Mode Histoire", "5 niveaux : livrer les cadeaux avant minuit.", "histoire"],
+	["Mode Infini", "Aller le plus loin possible en ramassant des batteries.", "infini"],
+	["Créateur de niveaux", "Dessiner sa propre carte, puis la jouer.", "editeur"],
+	["Options", "Son (volume, activation) et touches du clavier.", "options"],
+	["Quitter", "Éteindre l'ordinateur de Mamie (enfin).", "quitter"],
 ]
 
 var choix := 0
+var _options: Array = []
 var _labels: Array = []
 var _description: Label
 
@@ -78,10 +80,13 @@ func _construire_menu() -> void:
 	appuyez.text = "Z / S ou flèches : choisir     Entrée ou clic : valider"
 	appuyez.add_theme_font_size_override("font_size", 8)
 	$BlocTitre/Credits.text = "Q/D bouger  -  Z sauter  -  Souris + Ctrl+C / Ctrl+V / Suppr / Ctrl+Z / clic maintenu / molette"
-	for i in OPTIONS.size():
+	_options = OPTIONS.duplicate()
+	if not GameState.partie_suspendue.is_empty():
+		_options.push_front(["Reprendre", "Reprendre la partie en cours (le niveau repart de son d\u00e9but).", "reprendre"])
+	for i in _options.size():
 		var l := Label.new()
-		l.position = Vector2(250, 136 + i * 22)
-		l.size = Vector2(260, 18)
+		l.position = Vector2(250, 136 + i * 18)
+		l.size = Vector2(260, 16)
 		l.add_theme_font_size_override("font_size", 12)
 		l.add_theme_color_override("font_shadow_color", Color.BLACK)
 		l.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -90,24 +95,25 @@ func _construire_menu() -> void:
 		bloc_titre.add_child(l)
 		_labels.append(l)
 	_description = Label.new()
-	_description.position = Vector2(250, 226)
-	_description.size = Vector2(300, 14)
+	_description.position = Vector2(100, 258)
+	_description.size = Vector2(440, 12)
+	_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_description.add_theme_font_size_override("font_size", 8)
-	_description.add_theme_color_override("font_color", Color(1, 0.95, 0.6))
+	_description.add_theme_color_override("font_color", Color(0.06, 0.14, 0.48))
 	bloc_titre.add_child(_description)
 	appuyez.position.y = 248
 	_selectionner(0)
 
 
 func _selectionner(i: int) -> void:
-	choix = wrapi(i, 0, OPTIONS.size())
+	choix = wrapi(i, 0, _options.size())
 	for j in _labels.size():
 		var l: Label = _labels[j]
-		var texte: String = OPTIONS[j][0]
+		var texte: String = _options[j][0]
 		l.text = ("> " + texte + " <") if j == choix else ("   " + texte)
 		l.add_theme_color_override("font_color", Color(1, 1, 0.4) if j == choix else Color(0.85, 0.88, 0.95))
-	var description: String = OPTIONS[choix][1]
-	if choix == 1:
+	var description: String = _options[choix][1]
+	if _options[choix][2] == "infini":
 		description += "  Record : %d m" % GameState.record_infini()
 	_description.text = description
 
@@ -120,16 +126,18 @@ func _sur_clic_option(event: InputEvent, i: int) -> void:
 
 func valider() -> void:
 	Sfx.jouer("confirm")
-	match choix:
-		0:
+	match _options[choix][2]:
+		"reprendre":
+			GameState.reprendre_partie()
+		"histoire":
 			GameState.lancer_histoire()
-		1:
+		"infini":
 			GameState.lancer_infini()
-		2:
+		"editeur":
 			GameState.ouvrir_editeur()
-		3:
+		"options":
 			get_tree().change_scene_to_file(SCENE_OPTIONS)
-		4:
+		"quitter":
 			get_tree().quit()
 
 

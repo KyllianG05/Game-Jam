@@ -62,6 +62,7 @@ func _process(delta: float) -> void:
 # --- Progression ----------------------------------------------------------
 
 func nouvelle_partie() -> void:
+	partie_suspendue = {}
 	niveau_actuel = 0
 	temps_total = 0.0
 	corbeille_total = 0
@@ -157,6 +158,8 @@ var fichier_carte := "user://carte_perso.txt"
 var mode: String = "histoire"
 ## Carte en cours dans le créateur de niveaux (gardée quand on va la tester).
 var carte_editeur: Dictionary = {}
+## Partie quittée avec Échap (histoire ou infini), reprenable depuis le menu.
+var partie_suspendue: Dictionary = {}
 
 
 func lancer_histoire() -> void:
@@ -166,6 +169,7 @@ func lancer_histoire() -> void:
 
 
 func lancer_infini() -> void:
+	partie_suspendue = {}
 	mode = "infini"
 	niveau_test = Infini.donnees()
 	temps_total = 0.0
@@ -192,12 +196,25 @@ func ouvrir_editeur() -> void:
 	get_tree().change_scene_to_file(SCENE_EDITEUR)
 
 
-## Échap pendant un niveau : retour à l'éditeur pour une carte perso, sinon au menu.
+## Échap pendant un niveau : retour à l'éditeur pour une carte perso, sinon au menu (partie reprenable).
 func quitter_niveau() -> void:
 	if mode == "perso":
 		ouvrir_editeur()
-	else:
-		retour_titre()
+		return
+	partie_suspendue = {"mode": mode, "niveau_actuel": niveau_actuel, "niveau_test": niveau_test, "temps_total": temps_total}
+	retour_titre()
+
+
+## Relance la partie suspendue (le niveau repart de son début).
+func reprendre_partie() -> void:
+	if partie_suspendue.is_empty():
+		return
+	mode = partie_suspendue["mode"]
+	niveau_actuel = partie_suspendue["niveau_actuel"]
+	niveau_test = partie_suspendue["niveau_test"]
+	temps_total = partie_suspendue["temps_total"]
+	partie_suspendue = {}
+	get_tree().change_scene_to_file(SCENE_NIVEAU)
 
 
 func definir_batterie(valeur: float) -> void:
@@ -239,6 +256,8 @@ const ACTIONS_TOUCHES := {
 }
 ## Vrai au retour du menu Options : le titre affiche directement le menu, sans rejouer l'intro.
 var retour_depuis_options := false
+## Vrai une fois l'intro de démarrage jouée (elle ne se rejoue pas au retour au menu).
+var intro_faite := false
 var son_actif := true
 ## Volume en pourcentage (0 à 100).
 var volume := 100

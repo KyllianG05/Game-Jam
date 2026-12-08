@@ -198,6 +198,7 @@ func _construire_console() -> void:
 	_bouton_console.size = Vector2(76, 16)
 	_bouton_console.add_theme_font_size_override("font_size", 8)
 	_bouton_console.visible = false
+	_bouton_console.focus_mode = Control.FOCUS_NONE
 	_bouton_console.pressed.connect(basculer_console)
 	$BarreTaches.add_child(_bouton_console)
 

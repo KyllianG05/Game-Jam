@@ -260,7 +260,8 @@ func _construire_carte(carte: Array, decalage: int) -> void:
 				"k":
 					_placer(SCENE_CHAINE.instantiate(), centre)
 				"Z":
-					_creer_fosse_secrete(centre.x)
+					_creer_barre(false, coin, 1)
+					_creer_declencheur_secret(coin)
 				"b", "C", "n":
 					var bonus := SCENE_BONUS.instantiate()
 					bonus.genre = {"b": "chargeur", "C": "restauration", "n": "note"}[ch]
@@ -301,12 +302,12 @@ func _placer(noeud: Node2D, position_noeud: Vector2) -> Node2D:
 	return noeud
 
 
-## Fosse secrète (Z, dernière ligne) : le lutin qui y tombe ouvre une scène cachée.
-func _creer_fosse_secrete(x: float) -> void:
+## Déclencheur secret (Z) : invisible, collé au mur gauche ; le lutin qui le touche ouvre une scène cachée.
+func _creer_declencheur_secret(coin: Vector2) -> void:
 	var zone := Area2D.new()
-	zone.position = Vector2(x, hauteur + 30.0)
+	zone.position = coin + Vector2(0.0, -T)
 	var forme := RectangleShape2D.new()
-	forme.size = Vector2(T, 60)
+	forme.size = Vector2(12, 3 * T)
 	var collision := CollisionShape2D.new()
 	collision.shape = forme
 	zone.add_child(collision)
@@ -388,7 +389,15 @@ func _preparer_camera() -> void:
 
 func _process(delta: float) -> void:
 	_delai_msg_sortie = maxf(_delai_msg_sortie - delta, 0.0)
-	if not camera_libre:
+	if donnees.get("infini", false):
+		_camera_x_infini += VITESSE_CAMERA_INFINI * delta
+		if _etat == "jeu":
+			# Le lutin avancé suffisamment fait avancer la caméra ; le défilement le pousse s'il reste à la traîne.
+			_camera_x_infini = maxf(_camera_x_infini, lutin.global_position.x - 420.0)
+			if lutin.global_position.x < _camera_x_infini + 8.0:
+				lutin.global_position.x = _camera_x_infini + 8.0
+		camera.global_position = Vector2(_camera_x_infini + 320.0, lutin.global_position.y - 24.0)
+	elif not camera_libre:
 		camera.global_position = lutin.global_position + Vector2(0, -24)
 
 	_delai_msg_dossier = maxf(_delai_msg_dossier - delta, 0.0)
@@ -695,7 +704,7 @@ func commencer_glisser() -> void:
 	if not objet.is_in_group("copiable") or objet.is_in_group("cadeau"):
 		if objet.is_in_group("selectionnable") and not objet.is_in_group("cadeau") and not objet.is_in_group("sortie"):
 			_verrou = objet
-			hud.afficher_message("Cible sélectionnée : « %s ». Tape kill dans la console." % _nom_objet(objet), 2.2)
+			hud.ecrire_console("Cible sélectionnée : « %s ». Tape kill." % _nom_objet(objet))
 		elif objet.is_in_group("antivirus"):
 			hud.afficher_message("L'antivirus refuse d'être déplacé. Il est très attaché à son bout de bureau.")
 		elif objet.is_in_group("dossier_verrouille"):
@@ -824,6 +833,9 @@ func toucher_dossier_verrouille(dossier: Node) -> void:
 
 var _record_infini := 0
 var _troncon_actuel := 0
+## Vitesse du défilement automatique (px/s) et position gauche de l'écran.
+const VITESSE_CAMERA_INFINI := 30.0
+var _camera_x_infini := 0.0
 
 
 func _demarrer_infini() -> void:
