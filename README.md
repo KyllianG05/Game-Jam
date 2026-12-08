@@ -6,7 +6,7 @@ Un jeu de plateforme en pixel art, réalisé en Game Jam en TEC 3. Le logiciel d
 
 - Titouan GASSIER
 - Kyllian GARCIA
-- Julien (nom de famille à compléter)
+- Julien GRAVELLE
 
 ## Lancer le jeu
 
