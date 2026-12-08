@@ -6,6 +6,7 @@ extends Node2D
 ## Toute l'interface est construite dans le code.
 
 const T := 32
+const TITRE_NIVEAU := "★ Atelier du Père Noël - Créateur de niveaux"
 const LARGEUR_MIN := 20
 const LARGEUR_MAX := 200
 const HAUTEUR_MIN := 11
@@ -37,6 +38,19 @@ var _boutons_palette: Array = []
 var _peinture := 0  # 0 = rien, 1 = poser, 2 = effacer
 var _timer_message := 0.0
 var _textures := {}
+var _mode_troncon := false
+var _carte_niveau: Array = []
+var _bouton_mode: Button
+var _bouton_panneau: Button
+var _panneau: Control
+var _titre_panneau: Label
+var _liste_troncons: VBoxContainer
+var _barre: ColorRect
+var _titre_barre: Label
+var _boutons_niveau: Array = []
+var _index_edite := -1
+var _dialogue_nom: AcceptDialog
+var _champ_nom: LineEdit
 
 
 func _ready() -> void:
@@ -97,6 +111,9 @@ func poser(c: int, r: int, ch: String) -> void:
 
 
 func changer_largeur(delta_cases: int) -> void:
+	if _mode_troncon:
+		_message("Taille fixe en mode tronçon.")
+		return
 	var nouvelle := clampi(largeur() + delta_cases, LARGEUR_MIN, LARGEUR_MAX)
 	for r in hauteur():
 		var ligne: String = lignes[r]
@@ -110,6 +127,9 @@ func changer_largeur(delta_cases: int) -> void:
 
 
 func changer_hauteur(delta_cases: int) -> void:
+	if _mode_troncon:
+		_message("Taille fixe en mode tronçon.")
+		return
 	var nouvelle := clampi(hauteur() + delta_cases, HAUTEUR_MIN, HAUTEUR_MAX)
 	# On ajoute / retire des rangées en haut : le sol reste en bas.
 	while hauteur() < nouvelle:
@@ -125,6 +145,9 @@ func _memoriser() -> void:
 
 
 func sauver() -> void:
+	if _mode_troncon:
+		_demander_nom()
+		return
 	_memoriser()
 	var f := FileAccess.open(GameState.fichier_carte, FileAccess.WRITE)
 	if f == null:
@@ -191,6 +214,9 @@ func donnees_niveau() -> Dictionary:
 
 
 func tester() -> void:
+	if _mode_troncon:
+		_message("Teste le niveau, pas le tronçon : quitte le mode tronçon.")
+		return
 	var p := probleme()
 	if p != "":
 		_message("Impossible de tester : " + p)
@@ -205,7 +231,15 @@ func choisir_outil(i: int) -> void:
 	outil = wrapi(i, 0, TUILES.size())
 	_label_outil.text = "Outil : %s  (%s)" % [TUILES[outil][1], TUILES[outil][0]]
 	for j in _boutons_palette.size():
-		(_boutons_palette[j] as Button).modulate = Color(1.0, 1.0, 0.4) if j == outil else Color(0.8, 0.8, 0.8)
+		_style_palette(_boutons_palette[j], j == outil)
+
+
+func _style_palette(b: Button, actif: bool) -> void:
+	var fond := Color(1, 0.93, 0.55) if actif else Color(0.98, 0.96, 0.90)
+	var bord := Color(0.78, 0.12, 0.12) if actif else Color(0.60, 0.55, 0.50)
+	b.add_theme_stylebox_override("normal", _style(fond, bord, 2 if actif else 1))
+	b.add_theme_stylebox_override("hover", _style(fond.lightened(0.08), bord, 1))
+	b.add_theme_stylebox_override("pressed", _style(fond.darkened(0.1), bord, 1))
 
 
 func _case_sous_souris(position_ecran: Variant = null) -> Vector2i:
@@ -243,9 +277,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			choisir_outil(k.keycode - KEY_1)
 			return
 	if event.is_action_pressed("ui_cancel"):
-		_memoriser()
-		sauver()
-		GameState.retour_titre()
+		_menu()
 	elif event.is_action_pressed("ui_accept"):
 		tester()
 
@@ -299,7 +331,8 @@ func _draw() -> void:
 			var ch := ligne[c]
 			if ch != ".":
 				_dessiner_tuile(ch, Rect2(c * T, r * T, T, T))
-	draw_rect(Rect2(0, 0, l * T, h * T), Color(1, 1, 0.4, 0.8), false, 2.0)
+	var bord := Color(0.3, 0.9, 1.0, 0.9) if _mode_troncon else Color(1, 1, 0.4, 0.8)
+	draw_rect(Rect2(0, 0, l * T, h * T), bord, false, 3.0)
 	# Case sous la souris.
 	var cs := _case_sous_souris()
 	if cs.x >= 0 and cs.y >= 0 and cs.x < l and cs.y < h:
@@ -366,51 +399,52 @@ func _construire_interface() -> void:
 
 	_ui = CanvasLayer.new()
 	add_child(_ui)
-	var barre := ColorRect.new()
-	barre.color = Color(0.62, 0.10, 0.13)
-	var bande := ColorRect.new()
-	bande.color = Color(0.96, 0.93, 0.85)
-	bande.position = Vector2(0, 16)
-	bande.size = Vector2(640, 22)
-	bande.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	barre.size = Vector2(640, 38)
-	barre.mouse_filter = Control.MOUSE_FILTER_STOP
-	_ui.add_child(barre)
-	_ui.add_child(bande)
-	_ajouter_label("★ Atelier du Père Noël - Créateur de niveaux (carte_perso.txt)", Vector2(6, 1), 8, Color(1, 0.96, 0.8))
 
-	var boutons := [
-		["Tester (Entrée)", tester], ["Sauver", sauver], ["Recharger", _recharger], ["Vider", _vider],
-		["Largeur -", changer_largeur.bind(-5)], ["Largeur +", changer_largeur.bind(5)],
-		["Hauteur -", changer_hauteur.bind(-1)], ["Hauteur +", changer_hauteur.bind(1)],
-		["Bugs : non", _basculer_bugs], ["Menu (Échap)", _menu],
+	# Barre du haut : titre et les deux panneaux du mode tronçon.
+	_barre = _ajouter_fond(Rect2(0, 0, 640, 30), Color(0.62, 0.10, 0.13))
+	_titre_barre = _ajouter_label(TITRE_NIVEAU, Vector2(8, 8), 9, Color(1, 0.96, 0.8))
+	var haut := HBoxContainer.new()
+	haut.position = Vector2(372, 4)
+	haut.add_theme_constant_override("separation", 6)
+	_ui.add_child(haut)
+	_bouton_mode = _bouton("Mode tron\u00e7on", basculer_mode_troncon, 8, Color(0.16, 0.42, 0.60))
+	haut.add_child(_bouton_mode)
+	_bouton_panneau = _bouton("Tron\u00e7ons", basculer_panneau, 8, Color(0.16, 0.42, 0.60))
+	haut.add_child(_bouton_panneau)
+
+	# Barre d'outils : actions sur la carte.
+	_ajouter_fond(Rect2(0, 30, 640, 28), Color(0.96, 0.93, 0.85))
+	var outils := HBoxContainer.new()
+	outils.position = Vector2(6, 35)
+	outils.add_theme_constant_override("separation", 4)
+	_ui.add_child(outils)
+	var actions := [
+		["Tester (Entrée)", tester, Color(0.16, 0.50, 0.24), true],
+		["Sauver", sauver, Color(0.20, 0.35, 0.60), false],
+		["Recharger", _recharger, Color(0.45, 0.35, 0.30), true],
+		["Vider", _vider, Color(0.45, 0.35, 0.30), false],
+		["Larg. -", changer_largeur.bind(-5), Color(0.45, 0.35, 0.30), true],
+		["Larg. +", changer_largeur.bind(5), Color(0.45, 0.35, 0.30), true],
+		["Haut. -", changer_hauteur.bind(-1), Color(0.45, 0.35, 0.30), true],
+		["Haut. +", changer_hauteur.bind(1), Color(0.45, 0.35, 0.30), true],
+		["Bugs : non", _basculer_bugs, Color(0.45, 0.35, 0.30), false],
+		["Menu (Échap)", _menu, Color(0.45, 0.35, 0.30), false],
 	]
-	var x := 4.0
-	for info in boutons:
-		var b := Button.new()
-		b.text = info[0]
-		b.add_theme_font_size_override("font_size", 8)
-		b.position = Vector2(x, 19)
-		b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(info[1])
-		_ui.add_child(b)
-		x += b.get_combined_minimum_size().x + 3.0
+	for info in actions:
+		var b := _bouton(info[0], info[1], 8, info[2])
+		outils.add_child(b)
+		if info[3]:
+			_boutons_niveau.append(b)
 		if info[0] == "Bugs : non":
 			_bouton_bugs = b
 	_maj_bouton_bugs()
 
-	var bas := ColorRect.new()
-	bas.color = Color(0.96, 0.93, 0.85)
-	bas.position = Vector2(0, 300)
-	bas.size = Vector2(640, 60)
-	bas.mouse_filter = Control.MOUSE_FILTER_STOP
-	_ui.add_child(bas)
-	var neige_bas := ColorRect.new()
-	neige_bas.color = Color(0.11, 0.34, 0.18)
-	neige_bas.position = Vector2(0, 299)
-	neige_bas.size = Vector2(640, 2)
-	neige_bas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ui.add_child(neige_bas)
+	_construire_panneau()
+	_rafraichir_panneau()
+
+	# Bas de l'écran : palette des outils et légende.
+	_ajouter_fond(Rect2(0, 298, 640, 62), Color(0.96, 0.93, 0.85))
+	_ajouter_fond(Rect2(0, 298, 640, 2), Color(0.11, 0.34, 0.18))
 	for i in TUILES.size():
 		var b := Button.new()
 		var ch: String = TUILES[i][0]
@@ -419,19 +453,60 @@ func _construire_interface() -> void:
 			b.expand_icon = true
 		else:
 			b.text = ch
+			b.add_theme_font_size_override("font_size", 9)
 		b.tooltip_text = TUILES[i][1]
-		b.add_theme_font_size_override("font_size", 10)
-		b.position = Vector2(4 + i * 30, 303)
-		b.custom_minimum_size = Vector2(27, 24)
-		b.size = Vector2(27, 24)
+		b.position = Vector2(6 + i * 30, 304)
+		b.size = Vector2(26, 26)
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(choisir_outil.bind(i))
 		_ui.add_child(b)
 		_boutons_palette.append(b)
-	_label_outil = _ajouter_label("", Vector2(6, 329), 9, Color(0.1, 0.1, 0.2))
-	_ajouter_label("Clic gauche : poser   Clic droit : effacer   Molette / 1-9 : outil   ZQSD / flèches : vue   Ctrl+S : sauver",
-		Vector2(6, 344), 7, Color(0.2, 0.2, 0.3))
-	_label_message = _ajouter_label("", Vector2(250, 329), 9, Color(0.6, 0.05, 0.05))
+	_label_outil = _ajouter_label("", Vector2(6, 336), 9, Color(0.1, 0.1, 0.2))
+	_label_message = _ajouter_label("", Vector2(250, 336), 9, Color(0.6, 0.05, 0.05))
+	_ajouter_label("Clic gauche : poser  |  Clic droit : effacer  |  Molette / 1-9 : outil  |  ZQSD : vue  |  Ctrl+S : sauver",
+		Vector2(6, 348), 7, Color(0.2, 0.2, 0.3))
+
+
+func _ajouter_fond(r: Rect2, couleur: Color) -> ColorRect:
+	var f := ColorRect.new()
+	f.position = r.position
+	f.size = r.size
+	f.color = couleur
+	_ui.add_child(f)
+	return f
+
+
+func _bouton(texte: String, action: Callable, taille: int, fond: Color) -> Button:
+	var b := Button.new()
+	b.text = texte
+	b.add_theme_font_size_override("font_size", taille)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(action)
+	_habiller_bouton(b, fond)
+	return b
+
+
+func _habiller_bouton(b: Button, fond: Color) -> void:
+	var bord := fond.darkened(0.45)
+	b.add_theme_stylebox_override("normal", _style(fond, bord, 1))
+	b.add_theme_stylebox_override("hover", _style(fond.lightened(0.18), bord, 1))
+	b.add_theme_stylebox_override("pressed", _style(fond.darkened(0.2), bord, 1))
+	b.add_theme_stylebox_override("disabled", _style(fond.darkened(0.5), bord, 1))
+	b.add_theme_color_override("font_color", Color(1, 0.97, 0.9))
+	b.add_theme_color_override("font_disabled_color", Color(0.7, 0.65, 0.6))
+
+
+func _style(fond: Color, bord: Color, epaisseur: int) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = fond
+	s.border_color = bord
+	s.set_border_width_all(epaisseur)
+	s.set_corner_radius_all(3)
+	s.content_margin_left = 4.0
+	s.content_margin_right = 4.0
+	s.content_margin_top = 2.0
+	s.content_margin_bottom = 2.0
+	return s
 
 
 func _ajouter_label(texte: String, position_label: Vector2, taille: int, couleur: Color) -> Label:
@@ -456,6 +531,9 @@ func _maj_bouton_bugs() -> void:
 
 
 func _recharger() -> void:
+	if _mode_troncon:
+		_message("Pas de rechargement en mode tronçon.")
+		return
 	if charger():
 		_message("Carte rechargée depuis le fichier.")
 		queue_redraw()
@@ -464,11 +542,206 @@ func _recharger() -> void:
 
 
 func _vider() -> void:
-	nouvelle_carte(largeur(), hauteur())
+	if _mode_troncon:
+		lignes = _carte_vide_troncon()
+	else:
+		nouvelle_carte(largeur(), hauteur())
 	_message("Carte vidée.")
 
 
 func _menu() -> void:
+	if _mode_troncon:
+		quitter_mode_troncon()
 	_memoriser()
 	sauver()
 	GameState.retour_titre()
+
+
+# --- Tronçons du mode infini ------------------------------------------------------
+
+func basculer_mode_troncon() -> void:
+	if _mode_troncon:
+		quitter_mode_troncon()
+		return
+	_mode_troncon = true
+	_index_edite = -1
+	_carte_niveau = lignes.duplicate()
+	lignes = _carte_vide_troncon()
+	_bouton_mode.text = "Retour niveau"
+	_titre_barre.text = "MODE TRONÇON (%d x %d)" % [TronconsPerso.LARGEUR, TronconsPerso.HAUTEUR]
+	_barre.color = Color(0.10, 0.42, 0.45)
+	_maj_modes()
+	_message('Mode tron\u00e7on (%d x %d) : pas de d\u00e9part ni de sortie. Ctrl+S pour enregistrer.' % [TronconsPerso.LARGEUR, TronconsPerso.HAUTEUR])
+	queue_redraw()
+
+
+func quitter_mode_troncon() -> void:
+	_mode_troncon = false
+	_index_edite = -1
+	lignes = _carte_niveau.duplicate()
+	_carte_niveau = []
+	_titre_barre.text = TITRE_NIVEAU
+	_barre.color = Color(0.62, 0.10, 0.13)
+	_maj_modes()
+	_bouton_mode.text = "Mode tron\u00e7on"
+	_panneau.visible = false
+	_message("Retour au niveau.")
+	queue_redraw()
+
+
+func _carte_vide_troncon() -> Array:
+	var carte: Array = []
+	for r in TronconsPerso.HAUTEUR:
+		carte.append(("=" if r == TronconsPerso.HAUTEUR - 1 else ".").repeat(TronconsPerso.LARGEUR))
+	return carte
+
+
+func _demander_nom() -> void:
+	if _dialogue_nom == null:
+		_dialogue_nom = AcceptDialog.new()
+		_dialogue_nom.title = "Nom du tronçon"
+		_dialogue_nom.size = Vector2i(320, 130)
+		_dialogue_nom.ok_button_text = "Enregistrer"
+		_champ_nom = LineEdit.new()
+		_champ_nom.position = Vector2(12, 20)
+		_champ_nom.size = Vector2(296, 28)
+		_champ_nom.max_length = 24
+		_dialogue_nom.add_child(_champ_nom)
+		_dialogue_nom.register_text_enter(_champ_nom)
+		_dialogue_nom.confirmed.connect(_confirmer_nom)
+		add_child(_dialogue_nom)
+	var liste := TronconsPerso.charger()
+	if _index_edite >= 0 and _index_edite < liste.size():
+		_champ_nom.text = str(liste[_index_edite]["nom"])
+	else:
+		_champ_nom.text = "Tronçon %d" % (liste.size() + 1)
+	_dialogue_nom.popup_centered()
+	_champ_nom.select_all()
+	_champ_nom.grab_focus()
+
+
+func _confirmer_nom() -> void:
+	var nom := _champ_nom.text.strip_edges()
+	if nom == "":
+		_message("Donne un nom au tronçon.")
+		_demander_nom()
+		return
+	var erreur := TronconsPerso.enregistrer(nom, lignes, _index_edite)
+	if erreur != "":
+		_message("Tronçon refusé : " + erreur)
+		return
+	_index_edite = -1
+	var liste := TronconsPerso.charger()
+	for i in liste.size():
+		if liste[i]["nom"] == nom:
+			_index_edite = i
+	_message("Tronçon « %s » enregistré." % nom)
+	_rafraichir_panneau()
+
+
+func nouveau_troncon() -> void:
+	if not _mode_troncon:
+		basculer_mode_troncon()
+	lignes = _carte_vide_troncon()
+	_index_edite = -1
+	_panneau.visible = false
+	_message("Nouveau tronçon : dessine-le puis Ctrl+S pour le nommer.")
+	queue_redraw()
+
+
+func modifier_troncon(i: int) -> void:
+	var liste := TronconsPerso.charger()
+	if i >= liste.size():
+		return
+	if not _mode_troncon:
+		basculer_mode_troncon()
+	lignes = (liste[i]["carte"] as Array).duplicate()
+	_index_edite = i
+	_panneau.visible = false
+	_message("Tronçon %d chargé : modifie-le puis Ctrl+S pour enregistrer." % (i + 1))
+	queue_redraw()
+
+
+func basculer_panneau() -> void:
+	_panneau.visible = not _panneau.visible
+	_rafraichir_panneau()
+
+
+func _construire_panneau() -> void:
+	_panneau = PanelContainer.new()
+	_panneau.position = Vector2(404, 34)
+	_panneau.custom_minimum_size = Vector2(228, 0)
+	_panneau.visible = false
+	_panneau.add_theme_stylebox_override("panel", _style(Color(0.96, 0.93, 0.85), Color(0.62, 0.10, 0.13), 2))
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 4)
+	_panneau.add_child(colonne)
+	var entete := HBoxContainer.new()
+	colonne.add_child(entete)
+	_titre_panneau = Label.new()
+	_titre_panneau.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_titre_panneau.add_theme_font_size_override("font_size", 8)
+	_titre_panneau.add_theme_color_override("font_color", Color(0.6, 0.05, 0.05))
+	entete.add_child(_titre_panneau)
+	entete.add_child(_bouton("Nouveau", nouveau_troncon, 7, Color(0.20, 0.50, 0.25)))
+	entete.add_child(_bouton("Fermer", basculer_panneau, 7, Color(0.45, 0.35, 0.30)))
+	var aide := Label.new()
+	aide.text = "Coch\u00e9 = pr\u00e9sent dans le mode infini."
+	aide.add_theme_font_size_override("font_size", 7)
+	aide.add_theme_color_override("font_color", Color(0.2, 0.2, 0.3))
+	colonne.add_child(aide)
+	var defilement := ScrollContainer.new()
+	defilement.custom_minimum_size = Vector2(0, 180)
+	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	colonne.add_child(defilement)
+	_liste_troncons = VBoxContainer.new()
+	_liste_troncons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_liste_troncons.add_theme_constant_override("separation", 3)
+	defilement.add_child(_liste_troncons)
+	_ui.add_child(_panneau)
+
+
+func _maj_modes() -> void:
+	for b in _boutons_niveau:
+		(b as Button).disabled = _mode_troncon
+
+
+func _rafraichir_panneau() -> void:
+	for c in _liste_troncons.get_children():
+		_liste_troncons.remove_child(c)
+		c.queue_free()
+	var liste := TronconsPerso.charger()
+	_titre_panneau.text = "Tron\u00e7ons infinis : %d / %d" % [liste.size(), TronconsPerso.MAX]
+	_bouton_panneau.text = "Tron\u00e7ons (%d/%d)" % [liste.size(), TronconsPerso.MAX]
+	if liste.is_empty():
+		var vide := Label.new()
+		vide.text = "Aucun tron\u00e7on. Passe en mode tron\u00e7on, dessine-en un puis Ctrl+S."
+		vide.autowrap_mode = TextServer.AUTOWRAP_WORD
+		vide.custom_minimum_size = Vector2(210, 0)
+		vide.add_theme_font_size_override("font_size", 7)
+		_liste_troncons.add_child(vide)
+		return
+	for i in liste.size():
+		var ligne := HBoxContainer.new()
+		_liste_troncons.add_child(ligne)
+		var cb := CheckBox.new()
+		cb.text = str(liste[i]["nom"])
+		cb.button_pressed = bool(liste[i].get("actif", true))
+		cb.add_theme_font_size_override("font_size", 8)
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cb.toggled.connect(_basculer_troncon.bind(i))
+		ligne.add_child(cb)
+		ligne.add_child(_bouton("Modifier", modifier_troncon.bind(i), 7, Color(0.16, 0.42, 0.60)))
+		ligne.add_child(_bouton("Supprimer", _supprimer_troncon.bind(i), 7, Color(0.62, 0.10, 0.13)))
+
+
+func _basculer_troncon(actif: bool, i: int) -> void:
+	TronconsPerso.basculer(i, actif)
+
+
+func _supprimer_troncon(i: int) -> void:
+	_index_edite = -1
+	TronconsPerso.supprimer(i)
+	_message("Tron\u00e7on supprim\u00e9.")
+	_rafraichir_panneau()

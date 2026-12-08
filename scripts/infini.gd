@@ -422,9 +422,10 @@ static func troncon(distance: int) -> Array:
 	for t in TRONCONS:
 		if distance >= int(t[1]):
 			possibles.append(t)
-	var choisi: Array = possibles.pick_random()
-	# Les batteries se font plus rares au fil de la distance.
-	var chance := clampf(0.65 - distance / 800.0, 0.25, 0.65)
+	var perso := TronconsPerso.actifs()
+	var choisi: Array = perso.pick_random() if not perso.is_empty() and randf() < 0.5 else possibles.pick_random()
+	# Les batteries se raréfient avec la distance, mais restent assez fréquentes pour tenir.
+	var chance := clampf(0.9 - distance / 1000.0, 0.5, 0.9)
 	var carte: Array = []
 	for ligne in choisi[2]:
 		var texte: String = ligne

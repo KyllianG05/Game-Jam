@@ -93,6 +93,9 @@ func recommencer_niveau() -> void:
 func retour_titre() -> void:
 	niveau_test = null
 	en_jeu = false
+	batterie = 100.0
+	flash_glitch = 0.0
+	batterie_changee.emit(batterie)
 	get_tree().change_scene_to_file(SCENE_TITRE)
 
 
