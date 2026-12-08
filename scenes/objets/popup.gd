@@ -2,16 +2,16 @@ extends StaticBody2D
 ## Une fenêtre pop-up : bloque le passage, sert de plateforme,
 ## se supprime (Suppr) et se copie (Ctrl+C / Ctrl+V).
 
-const TITRES := ["Félicitations !", "Attention !", "Offre spéciale", "Information", "Alerte sécurité"]
+const TITRES := ["Promo Noël !", "Alerte Pôle Nord", "Cadeau gratuit !", "Sapin.exe", "Offre du Réveillon"]
 const TEXTES := [
-	"Vous êtes le 1 000 000e visiteur !",
-	"Votre PC est lent ? Cliquez ici !",
-	"Lutins célibataires près de chez vous",
-	"Installer la barre d'outils Recherche+ ?",
-	"Mamie, ton antivirus a expiré.",
-	"Gagnez un baladeur MP3 !",
-	"Vous avez (1) nouveau virus.",
-	"Cookies ? (les vrais, au chocolat)",
+	"Vous êtes le 1 000 000e lutin !",
+	"GAGNEZ UN RENNE D'OCCASION !",
+	"Lutins célibataires près du Pôle Nord",
+	"Installer la barre d'outils ViveLeVent+ ?",
+	"Mamie, ton sapin virtuel a soif !",
+	"Sonneries MIDI de Noël GRATUITES !",
+	"12 bûches glacées attendent votre clic",
+	"Cookies pour le Père Noël ? [Accepter]",
 ]
 
 @export var nom: String = ""

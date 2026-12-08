@@ -29,34 +29,63 @@ func _ready() -> void:
 
 func _construire() -> void:
 	var fond := ColorRect.new()
-	fond.color = Color(0, 0.45, 0.47)
+	fond.color = Color(0.06, 0.22, 0.14)
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
 
+	var neige := CPUParticles2D.new()
+	neige.position = Vector2(320, 4)
+	neige.amount = 75
+	neige.lifetime = 8.0
+	neige.preprocess = 8.0
+	neige.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	neige.emission_rect_extents = Vector2(330, 1)
+	neige.direction = Vector2(-0.1, 1)
+	neige.spread = 20.0
+	neige.gravity = Vector2(0, 8)
+	neige.initial_velocity_min = 14.0
+	neige.initial_velocity_max = 28.0
+	neige.scale_amount_min = 1.2
+	neige.scale_amount_max = 2.4
+	neige.color = Color(0.96, 0.99, 1.0, 0.82)
+	add_child(neige)
+
 	var cadre := ColorRect.new()
-	cadre.color = Color(0.06, 0.14, 0.48)
+	cadre.color = Color(0.10, 0.32, 0.17)
 	cadre.position = Vector2(80, 20)
 	cadre.size = Vector2(480, 320)
 	add_child(cadre)
 
+	var neige_haut := ColorRect.new()
+	neige_haut.color = Color(0.96, 0.99, 1.0)
+	neige_haut.position = Vector2(80, 17)
+	neige_haut.size = Vector2(480, 4)
+	add_child(neige_haut)
+
+	var barre_titre := ColorRect.new()
+	barre_titre.color = Color(0.64, 0.10, 0.13)
+	barre_titre.position = Vector2(81, 21)
+	barre_titre.size = Vector2(478, 15)
+	add_child(barre_titre)
+
 	var interieur := ColorRect.new()
-	interieur.color = Color(0.86, 0.84, 0.79)
-	interieur.position = Vector2(82, 36)
-	interieur.size = Vector2(476, 302)
+	interieur.color = Color(0.98, 0.95, 0.88)
+	interieur.position = Vector2(83, 37)
+	interieur.size = Vector2(474, 300)
 	add_child(interieur)
 
 	var titre := Label.new()
-	titre.position = Vector2(80, 22)
-	titre.size = Vector2(480, 14)
-	titre.text = "Options"
+	titre.position = Vector2(80, 21)
+	titre.size = Vector2(480, 15)
+	titre.text = "★ Options  -  Édition Noël 2009 ★"
 	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titre.add_theme_font_size_override("font_size", 10)
-	titre.add_theme_color_override("font_color", Color(0.06, 0.14, 0.48))
+	titre.add_theme_font_size_override("font_size", 9)
+	titre.add_theme_color_override("font_color", Color(1.0, 0.96, 0.80))
 	add_child(titre)
 
 	for i in _nombre_lignes():
 		var l := Label.new()
-		l.position = Vector2(120, 56 + i * 16)
+		l.position = Vector2(120, 54 + i * 16)
 		l.size = Vector2(400, 14)
 		l.add_theme_font_size_override("font_size", 10)
 		l.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -65,12 +94,18 @@ func _construire() -> void:
 		_labels.append(l)
 
 	_indication = Label.new()
-	_indication.position = Vector2(100, 312)
-	_indication.size = Vector2(440, 14)
+	_indication.position = Vector2(96, 314)
+	_indication.size = Vector2(448, 14)
 	_indication.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_indication.add_theme_font_size_override("font_size", 8)
-	_indication.add_theme_color_override("font_color", Color(0.06, 0.14, 0.48))
+	_indication.add_theme_color_override("font_color", Color(0.10, 0.34, 0.18))
 	add_child(_indication)
+
+	var musique := AudioStreamPlayer.new()
+	musique.stream = Sfx.boite_a_musique_noel()
+	musique.volume_db = -8.0
+	add_child(musique)
+	musique.play()
 
 
 ## Lignes : son, volume, une par action, puis "Appliquer", "Réinitialiser" et "Retour".
@@ -103,8 +138,8 @@ func _texte_ligne(i: int) -> String:
 func _rafraichir() -> void:
 	for i in _labels.size():
 		var l := _labels[i]
-		l.text = ("> " + _texte_ligne(i) + " <") if i == _choix else ("   " + _texte_ligne(i))
-		l.add_theme_color_override("font_color", Color(0.8, 0.1, 0.15) if i == _choix else Color(0.1, 0.1, 0.1))
+		l.text = ("★ " + _texte_ligne(i) + " ★") if i == _choix else ("   " + _texte_ligne(i))
+		l.add_theme_color_override("font_color", Color(0.78, 0.10, 0.14) if i == _choix else Color(0.12, 0.26, 0.15))
 	if _attente:
 		_indication.text = "Ctrl / Alt / Maj possibles.   Échap : annuler"
 	elif _modifie():

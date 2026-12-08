@@ -2,13 +2,13 @@ extends Area2D
 ## Post-it collé sur l'écran avec un mot de passe de Mamie.
 ## Le lutin le ramasse : il peut ensuite ouvrir un dossier verrouillé.
 
-const MOTS_DE_PASSE := ["Mamie1942", "minou123", "motdepasse", "JeanPierre", "azerty", "0000", "Josette!!"]
+const MOTS_DE_PASSE := ["Noel2009", "BucheChoco", "Rudolphe12", "Mamie1942", "PereNoel!", "SapinVert", "Josette2412"]
 const DESSIN := [
-	"YYYYYYYYYYYY",
-	"YYYYYYYYYYYY",
+	"GGGGGRRGGGGG",
+	"YYYYGRRGYYYY",
 	"YKKKYKKYKKYY",
 	"YYYYYYYYYYYY",
-	"YKKYKKKKYKYY",
+	"YRRRRKGGGGYY",
 	"YYYYYYYYYYYY",
 	"YKKKKYKKKYYY",
 	"YYYYYYYYYYYY",

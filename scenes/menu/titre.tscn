@@ -40,85 +40,120 @@ offset_bottom = 360.0
 layout_mode = 0
 offset_right = 640.0
 offset_bottom = 360.0
-color = Color(0, 0.45, 0.47, 1)
+color = Color(0.06, 0.22, 0.14, 1)
+
+[node name="NeigeMenu" type="CPUParticles2D" parent="BlocTitre"]
+position = Vector2(320, 4)
+amount = 95
+lifetime = 8.5
+preprocess = 8.5
+emission_shape = 3
+emission_rect_extents = Vector2(330, 1)
+direction = Vector2(-0.12, 1)
+spread = 22.0
+gravity = Vector2(0, 8)
+initial_velocity_min = 14.0
+initial_velocity_max = 30.0
+scale_amount_min = 1.2
+scale_amount_max = 2.6
+color = Color(0.96, 0.99, 1, 0.85)
 
 [node name="Fenetre" type="ColorRect" parent="BlocTitre"]
 layout_mode = 0
-offset_left = 80.0
-offset_top = 40.0
-offset_right = 560.0
-offset_bottom = 300.0
-color = Color(0.06, 0.14, 0.48, 1)
+offset_left = 68.0
+offset_top = 28.0
+offset_right = 572.0
+offset_bottom = 330.0
+color = Color(0.10, 0.32, 0.17, 1)
+
+[node name="NeigeFenetre" type="ColorRect" parent="BlocTitre/Fenetre"]
+layout_mode = 0
+offset_top = -4.0
+offset_right = 504.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.96, 0.99, 1, 1)
+
+[node name="BarreRouge" type="ColorRect" parent="BlocTitre/Fenetre"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 503.0
+offset_bottom = 17.0
+mouse_filter = 2
+color = Color(0.64, 0.10, 0.13, 1)
 
 [node name="Interieur" type="ColorRect" parent="BlocTitre/Fenetre"]
 layout_mode = 0
-offset_left = 2.0
-offset_top = 16.0
-offset_right = 478.0
-offset_bottom = 258.0
-color = Color(0.86, 0.84, 0.79, 1)
+offset_left = 3.0
+offset_top = 18.0
+offset_right = 501.0
+offset_bottom = 299.0
+color = Color(0.98, 0.95, 0.88, 1)
 
 [node name="BarreTitre" type="Label" parent="BlocTitre/Fenetre"]
 layout_mode = 0
 offset_left = 6.0
-offset_right = 470.0
-offset_bottom = 16.0
+offset_top = 1.0
+offset_right = 496.0
+offset_bottom = 17.0
+theme_override_colors/font_color = Color(1, 0.96, 0.8, 1)
 theme_override_font_sizes/font_size = 8
-text = "PERE_NOEL_FINAL_v2_VRAIFINAL(3).exe  (Ne répond pas)"
+text = "★ PERE_NOEL_FINAL_v2_VRAIFINAL(3).exe  -  Édition Réveillon 2009"
 vertical_alignment = 1
 
 [node name="NomJeu" type="Label" parent="BlocTitre"]
 layout_mode = 0
-offset_left = 80.0
-offset_top = 70.0
-offset_right = 560.0
-offset_bottom = 110.0
-theme_override_colors/font_color = Color(0.8, 0.1, 0.15, 1)
-theme_override_colors/font_shadow_color = Color(0.1, 0.4, 0.15, 1)
+offset_left = 72.0
+offset_top = 50.0
+offset_right = 568.0
+offset_bottom = 90.0
+theme_override_colors/font_color = Color(0.78, 0.11, 0.14, 1)
+theme_override_colors/font_shadow_color = Color(0.10, 0.38, 0.18, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 32
-text = "MERRY CRASHMAS"
+theme_override_font_sizes/font_size = 30
+text = "★ MERRY CRASHMAS ★"
 horizontal_alignment = 1
 
 [node name="SousTitre" type="Label" parent="BlocTitre"]
 layout_mode = 0
-offset_left = 80.0
-offset_top = 112.0
-offset_right = 560.0
-offset_bottom = 128.0
-theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+offset_left = 72.0
+offset_top = 92.0
+offset_right = 568.0
+offset_bottom = 108.0
+theme_override_colors/font_color = Color(0.11, 0.34, 0.18, 1)
 theme_override_font_sizes/font_size = 9
-text = "Lutin_404 contre l'ordinateur de Mamie"
+text = "Lutin_404 contre l'ordinateur de Noël de Mamie"
 horizontal_alignment = 1
 
 [node name="Lutin" type="TextureRect" parent="BlocTitre"]
 layout_mode = 0
-offset_left = 284.0
-offset_top = 136.0
-offset_right = 356.0
-offset_bottom = 232.0
+offset_left = 170.0
+offset_top = 148.0
+offset_right = 230.0
+offset_bottom = 228.0
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Appuyez" type="Label" parent="BlocTitre"]
 layout_mode = 0
-offset_left = 80.0
-offset_top = 244.0
-offset_right = 560.0
-offset_bottom = 260.0
-theme_override_colors/font_color = Color(0.06, 0.14, 0.48, 1)
+offset_left = 76.0
+offset_top = 266.0
+offset_right = 564.0
+offset_bottom = 282.0
+theme_override_colors/font_color = Color(0.68, 0.10, 0.14, 1)
 theme_override_font_sizes/font_size = 11
 text = "Appuyez sur Entrée"
 horizontal_alignment = 1
 
 [node name="Credits" type="Label" parent="BlocTitre"]
 layout_mode = 0
-offset_left = 80.0
-offset_top = 270.0
-offset_right = 560.0
-offset_bottom = 296.0
-theme_override_colors/font_color = Color(0.3, 0.3, 0.3, 1)
+offset_left = 76.0
+offset_top = 290.0
+offset_right = 564.0
+offset_bottom = 318.0
+theme_override_colors/font_color = Color(0.28, 0.22, 0.18, 1)
 theme_override_font_sizes/font_size = 7
 text = "5 niveaux  -  Q/D bouger  -  Z sauter  -  Souris + Ctrl+C / Ctrl+V / Suppr / Ctrl+Z
 Échap pendant une partie : retour à ce menu"

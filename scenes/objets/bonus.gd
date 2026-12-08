@@ -36,7 +36,8 @@ func _sur_corps_entre(corps: Node2D) -> void:
 			_utilise = true
 			var valeur: float = niveau.donnees.get("valeur_chargeur", 25.0)
 			GameState.ajouter(valeur)
-			niveau.hud.afficher_message("Mamie a branché le chargeur deux secondes. +%d %% de batterie !" % int(valeur))
+			Sfx.jouer("noel_ouverture", -3.0)
+			niveau.hud.afficher_message("Mamie a branché la guirlande-chargeur ! +%d %% de batterie !" % int(valeur))
 			var tween := create_tween()
 			tween.tween_property(self, "scale", Vector2(1.8, 1.8), 0.25)
 			tween.parallel().tween_property(self, "modulate:a", 0.0, 0.25)
@@ -45,7 +46,8 @@ func _sur_corps_entre(corps: Node2D) -> void:
 			niveau.point_restauration(Vector2(global_position.x, global_position.y + 16.0))
 			if not _utilise:
 				_utilise = true
-				modulate = Color(0.5, 1.0, 0.5)
-				niveau.hud.afficher_message("Point de restauration système créé. Si tu tombes, tu reviens ici.")
+				Sfx.jouer("noel_ouverture", -4.0)
+				modulate = Color(1.0, 0.92, 0.55)
+				niveau.hud.afficher_message("Point de restauration de Noël créé. Si tu plantes, tu reviens ici.")
 		"note":
 			niveau.hud.afficher_message("Bloc-notes : " + texte, 6.0)

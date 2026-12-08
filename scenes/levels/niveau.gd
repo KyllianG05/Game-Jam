@@ -163,7 +163,7 @@ func _exit_tree() -> void:
 func _jouer_musique() -> void:
 	var lecteur := AudioStreamPlayer.new()
 	var musique: AudioStreamMP3 = load("res://assets/sons/dominic251-city-468656.mp3")
-	musique.loop = false
+	musique.loop = true
 	lecteur.stream = musique
 	add_child(lecteur)
 	lecteur.play()
@@ -322,7 +322,7 @@ func _sur_fosse_secrete(corps: Node2D) -> void:
 	GameState.lancer_secret_enfants()
 
 
-## Crée un morceau de sol (=) ou une barre d'outils traversable (-) de n cases.
+## Crée un morceau de sol enneigé (=) ou une barre sucre d'orge traversable (-) de n cases.
 func _creer_barre(traversable: bool, coin: Vector2, n: int) -> void:
 	var corps := StaticBody2D.new()
 	corps.position = coin
@@ -336,20 +336,87 @@ func _creer_barre(traversable: bool, coin: Vector2, n: int) -> void:
 		forme.size = Vector2(l, 8)
 		collision.position = Vector2(l / 2.0, 4)
 		collision.one_way_collision = true
-		_rectangle(corps, Rect2(0, 0, l, 8), Color(0.86, 0.87, 0.9))
-		_rectangle(corps, Rect2(0, 7, l, 2), Color(0.45, 0.47, 0.55))
-		for i in n:
-			_rectangle(corps, Rect2(i * T + 4, 2, 5, 4), Color(0.25, 0.45, 0.85))
-			_rectangle(corps, Rect2(i * T + 12, 2, 5, 4), Color(0.85, 0.65, 0.2))
 	else:
 		forme.size = Vector2(l, T)
 		collision.position = Vector2(l / 2.0, T / 2.0)
-		_rectangle(corps, Rect2(0, 0, l, T), Color(0.62, 0.6, 0.55))
-		_rectangle(corps, Rect2(0, 0, l, 4), Color(0.88, 0.86, 0.8))
-		_rectangle(corps, Rect2(0, 4, l, 1), Color(1, 1, 1))
+	var visuel := _DecorNoelBarre.new()
+	visuel.traversable = traversable
+	visuel.cases = n
+	visuel.graine = int(coin.x * 0.13 + coin.y * 0.07)
+	corps.add_child(visuel)
 	collision.shape = forme
 	corps.add_child(collision)
 	objets.add_child(corps)
+
+
+class _DecorNoelBarre extends Node2D:
+	const AMPOULES := [
+		Color(1.0, 0.22, 0.22),
+		Color(1.0, 0.86, 0.25),
+		Color(0.25, 0.92, 0.42),
+		Color(0.38, 0.85, 1.0),
+	]
+	var traversable := false
+	var cases := 1
+	var graine := 0
+
+	func _process(_delta: float) -> void:
+		if not traversable:
+			queue_redraw()
+
+	func _draw() -> void:
+		var l := float(cases * T)
+		if traversable:
+			# Barre sucre d'orge (rouge & blanc) coiffée d'un filet de neige et de houx.
+			draw_rect(Rect2(0, 1, l, 7), Color(0.78, 0.14, 0.17))
+			var pas := 8
+			for x in range(0, int(l), pas * 2):
+				var w := minf(float(pas), l - float(x))
+				draw_rect(Rect2(x, 1, w, 7), Color(0.96, 0.95, 0.92))
+			draw_rect(Rect2(0, 0, l, 2), Color(0.97, 0.99, 1.0))
+			draw_rect(Rect2(0, 7, l, 1), Color(0.40, 0.08, 0.10))
+			# Petites baies de houx aux extrémités
+			draw_circle(Vector2(4, 4), 2.0, Color(0.15, 0.58, 0.24))
+			draw_circle(Vector2(6, 4), 1.5, Color(0.92, 0.15, 0.18))
+			if l >= 32.0:
+				draw_circle(Vector2(l - 4, 4), 2.0, Color(0.15, 0.58, 0.24))
+				draw_circle(Vector2(l - 6, 4), 1.5, Color(0.92, 0.15, 0.18))
+			return
+
+		# Sol de Noël : base boisée / brique chaude + frise sapin + manteau de neige + guirlande lumineuse.
+		draw_rect(Rect2(0, 0, l, T), Color(0.32, 0.18, 0.14))
+		draw_rect(Rect2(0, 7, l, 5), Color(0.11, 0.36, 0.19))
+		draw_rect(Rect2(0, 12, l, 1), Color(0.86, 0.68, 0.22))
+		# Briques chaleureuses en partie basse
+		for r_b in range(14, T, 6):
+			draw_line(Vector2(0, r_b), Vector2(l, r_b), Color(0.24, 0.13, 0.10), 1.0)
+			var dec := 8 if ((r_b / 6) % 2 == 0) else 0
+			for x_b in range(dec, int(l), 16):
+				draw_line(Vector2(x_b, r_b), Vector2(x_b, mini(r_b + 6, T)), Color(0.24, 0.13, 0.10), 1.0)
+
+		# Manteau de neige épais sur le dessus + coulures / stalactites de glace
+		draw_rect(Rect2(0, 0, l, 6), Color(0.96, 0.98, 1.0))
+		draw_rect(Rect2(0, 5, l, 2), Color(0.80, 0.90, 0.98))
+		for i in range(0, int(l), 8):
+			var h_coulure := 2 + ((i / 8 + graine) % 3) * 2
+			draw_rect(Rect2(i + 1, 6, 4, h_coulure), Color(0.92, 0.97, 1.0))
+			draw_rect(Rect2(i + 2, 6 + h_coulure, 2, 2), Color(0.74, 0.88, 0.98))
+
+		# Guirlande électrique qui pend en festons avec ampoules clignotantes
+		var t := Time.get_ticks_msec() / 420.0
+		for c in cases:
+			var x0 := float(c * T)
+			var xm := x0 + T * 0.5
+			var x1 := x0 + float(T)
+			draw_line(Vector2(x0 + 2, 11), Vector2(xm, 17), Color(0.07, 0.22, 0.11), 1.5)
+			draw_line(Vector2(xm, 17), Vector2(x1 - 2, 11), Color(0.07, 0.22, 0.11), 1.5)
+			for k in 2:
+				var pos_amp := Vector2(x0 + 8.0 + k * 16.0, 14.0 + k * 3.0)
+				var idx_c := posmod(c * 2 + k + graine, AMPOULES.size())
+				var coul: Color = AMPOULES[idx_c]
+				var eclat := 0.55 + 0.45 * sin(t + float(c * 2 + k) * 1.3)
+				draw_circle(pos_amp, 4.2, Color(coul.r, coul.g, coul.b, 0.22 * eclat))
+				draw_circle(pos_amp, 2.1, coul.lerp(Color.WHITE, 0.25 * eclat))
 
 
 func _rectangle(parent: Node, r: Rect2, couleur: Color) -> void:
@@ -825,8 +892,9 @@ func toucher_dossier_verrouille(dossier: Node) -> void:
 		return
 	var mot: String = _mots_de_passe.pop_front()
 	dossier.ouvrir()
+	Sfx.jouer("noel_ouverture")
 	GameState.flash(0.5)
-	hud.afficher_message("Mot de passe « %s » accepté. Dossier déverrouillé !" % mot, 2.5)
+	hud.afficher_message("Mot de passe « %s » accepté. Cadeau-dossier déballé !" % mot, 2.5)
 
 
 # --- Mode infini ------------------------------------------------------------------
@@ -1297,6 +1365,7 @@ func terminer_niveau() -> void:
 	if _etat != "jeu":
 		return
 	GameState.arreter()
+	Sfx.jouer("noel_victoire")
 	_moment_fin = Time.get_ticks_msec()
 	lutin.set_physics_process(false)
 	GameState.temps_total += _temps

@@ -17,17 +17,20 @@ func _draw() -> void:
 
 	if cible != null and is_instance_valid(cible) and cible.has_method("zone"):
 		var r: Rect2 = cible.zone().grow(3.0)
-		draw_rect(r, Color(1, 1, 0.3, clignote), false, 1.0)
-		_dessiner_coins(r, Color(1, 1, 0.3))
+		draw_rect(r, Color(1.0, 0.90, 0.35, clignote * 0.85), false, 1.0)
+		_dessiner_coins(r, Color(0.95, 0.22, 0.22), Color(1.0, 0.92, 0.40))
 	elif montrer_apercu:
 		var r := Rect2(apercu_collage - taille_apercu / 2.0, taille_apercu)
-		draw_rect(r, Color(0.6, 1, 1, 0.15))
-		_dessiner_pointilles(r, Color(0.6, 1, 1, clignote))
+		draw_rect(r, Color(0.85, 0.98, 1.0, 0.16))
+		_dessiner_pointilles(r, Color(1.0, 0.92, 0.48, clignote))
 
 
-func _dessiner_coins(r: Rect2, couleur: Color) -> void:
-	var l := 4.0
-	for coin in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+func _dessiner_coins(r: Rect2, c1: Color, c2: Color) -> void:
+	var l := 5.0
+	var coins := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	for idx in coins.size():
+		var coin: Vector2 = coins[idx]
+		var couleur := c1 if idx % 2 == 0 else c2
 		var sx := 1.0 if coin.x == r.position.x else -1.0
 		var sy := 1.0 if coin.y == r.position.y else -1.0
 		draw_line(coin, coin + Vector2(l * sx, 0), couleur, 2.0)

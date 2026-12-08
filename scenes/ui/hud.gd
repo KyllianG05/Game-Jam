@@ -47,17 +47,17 @@ func _process(delta: float) -> void:
 		label_batterie.visible = int(Time.get_ticks_msec() / 300) % 2 == 0
 	else:
 		label_batterie.visible = true
-	# L'horloge part de 23:12 et avance avec le temps de jeu réel.
+	# L'horloge du Réveillon part de 23:12 et avance vers minuit.
 	var minutes := 12 + int(temps_affiche) / 60
 	if minutes < 60:
-		label_heure.text = "23:%02d" % minutes
+		label_heure.text = "★ 23:%02d" % minutes
 	else:
-		label_heure.text = "00:%02d" % mini(minutes - 60, 59)
+		label_heure.text = "★ 00:%02d" % mini(minutes - 60, 59)
 
 
 func preparer(numero: int, total: int, titre: String, sous_titre: String) -> void:
-	titre_fenetre.text = "PERE_NOEL_FINAL_v2_VRAIFINAL(3).exe  -  Niveau %d/%d : %s  (Ne répond pas)" % [numero, total, titre]
-	label_carte.text = "NIVEAU %d / %d\n\n%s\n\n%s" % [numero, total, titre.to_upper(), sous_titre]
+	titre_fenetre.text = "★ PERE_NOEL_FINAL_v2_VRAIFINAL(3).exe  -  Niveau %d/%d : %s  (Édition Noël)" % [numero, total, titre]
+	label_carte.text = "★  NIVEAU %d / %d  ★\n\n%s\n\n%s" % [numero, total, titre.to_upper(), sous_titre]
 	carte_titre.visible = true
 	carte_titre.modulate.a = 1.0
 	var tween := create_tween()
@@ -69,8 +69,8 @@ func preparer(numero: int, total: int, titre: String, sous_titre: String) -> voi
 ## Carte de titre pour le mode infini et les cartes du créateur (pas de numéro de niveau).
 func preparer_libre(titre: String, sous_titre: String) -> void:
 	preparer(1, 1, titre, sous_titre)
-	titre_fenetre.text = "PERE_NOEL_FINAL_v2_VRAIFINAL(3).exe  -  %s  (Ne répond pas)" % titre
-	label_carte.text = "%s\n\n%s" % [titre.to_upper(), sous_titre]
+	titre_fenetre.text = "★ PERE_NOEL_FINAL_v2_VRAIFINAL(3).exe  -  %s  (Édition Noël)" % titre
+	label_carte.text = "★  %s  ★\n\n%s" % [titre.to_upper(), sous_titre]
 
 
 ## Fait disparaître l'aide des touches après `delai` secondes (0 = tout de suite).
@@ -113,7 +113,7 @@ func maj_bug(titre: String, restant: float) -> void:
 	if not has_node("BandeauBug"):
 		var bandeau := Label.new()
 		bandeau.name = "BandeauBug"
-		bandeau.position = Vector2(400, 20)
+		bandeau.position = Vector2(400, 26)
 		bandeau.size = Vector2(234, 14)
 		bandeau.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		bandeau.add_theme_font_size_override("font_size", 10)
@@ -205,12 +205,12 @@ func _construire_console() -> void:
 	_panneau_console = ColorRect.new()
 	_panneau_console.position = Vector2(110, 150)
 	_panneau_console.size = Vector2(420, 180)
-	_panneau_console.color = Color(0.06, 0.14, 0.48)
+	_panneau_console.color = Color(0.58, 0.09, 0.12)
 	_panneau_console.visible = false
 	add_child(_panneau_console)
 
 	var titre := Label.new()
-	titre.text = "Invite de commandes - tape « aide »"
+	titre.text = "★ Console du Pôle Nord - tape « aide »"
 	titre.position = Vector2(4, 1)
 	titre.size = Vector2(412, 14)
 	titre.add_theme_font_size_override("font_size", 8)

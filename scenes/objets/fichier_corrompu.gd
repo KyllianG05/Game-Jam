@@ -2,7 +2,7 @@ extends Area2D
 ## Un fichier corrompu : des pixels qui clignotent. Le toucher renvoie au dernier point de restauration.
 ## Astuce : on peut coller une icône par-dessus pour s'en servir de pont.
 
-const COULEURS := [Color.MAGENTA, Color.CYAN, Color.LIME, Color.BLACK, Color.WHITE, Color.YELLOW]
+const COULEURS := [Color("e62e2e"), Color("2ecc52"), Color("ffd84d"), Color("ffffff"), Color("6be6ff"), Color("8f1111")]
 
 var _temps := 0.0
 

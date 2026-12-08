@@ -66,7 +66,7 @@ func _process(delta: float) -> void:
 
 
 func _maj_visuel() -> void:
-	barre.size.x = 516.0 * progression / 100.0
+	barre.size.x = ((barre.get_parent() as Control).size.x - 2.0) * progression / 100.0
 	var etape := 1 + int(progression * 2.46)
 	label_etape.text = "Installation de la mise à jour %d sur 247...  (%d %%)" % [etape, int(progression)]
 	# La fenêtre tremble de plus en plus quand la barre approche de 100 %.
@@ -80,8 +80,8 @@ func _tirer() -> void:
 	p.direction = Vector2(randf_range(-0.2, 0.2), 1.0).normalized()
 	p.vitesse = randf_range(85.0, 135.0)
 	p.duree_vie = 3.5
-	p.message = "Un fichier .dll vous est tombé dessus. Ça pique."
-	p.position = Vector2(randf_range(40.0, 600.0), 98.0)
+	p.message = "Une boule de Noël .dll vous est tombée dessus. Ça pique !"
+	p.position = Vector2(randf_range(40.0, 600.0), 106.0)
 	get_parent().add_child(p)
 
 

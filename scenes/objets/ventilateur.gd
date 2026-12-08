@@ -39,17 +39,23 @@ func _air_libre(corps: Node2D) -> bool:
 
 func _draw() -> void:
 	var h := cases * 32.0 + 24.0
-	# Courants d'air qui montent.
+	# Souffle givré et petits flocons de neige qui tourbillonnent vers le haut.
 	var t := Time.get_ticks_msec() / 1000.0
-	for i in 6:
-		var x := -9.0 + (i % 3) * 9.0
-		var y := -fmod(t * 140.0 + i * 37.0, h)
-		draw_line(Vector2(x, y), Vector2(x, y - 10.0), Color(0.85, 0.95, 1.0, 0.45 * (1.0 + y / h)), 1.0)
-	# Boîtier et pales.
-	draw_rect(Rect2(-14, -10, 28, 10), Color(0.25, 0.27, 0.3))
-	draw_rect(Rect2(-14, -10, 28, 2), Color(0.55, 0.58, 0.62))
+	for i in 7:
+		var x := -10.0 + (i % 3) * 10.0 + sin(t * 4.0 + i) * 2.5
+		var y := -fmod(t * 140.0 + i * 33.0, h)
+		var alpha := 0.55 * (1.0 + y / h)
+		draw_line(Vector2(x, y), Vector2(x, y - 10.0), Color(0.82, 0.96, 1.0, alpha * 0.7), 1.0)
+		var fp := Vector2(x, y - 4.0)
+		draw_line(fp - Vector2(2, 0), fp + Vector2(2, 0), Color(1.0, 1.0, 1.0, alpha), 1.0)
+		draw_line(fp - Vector2(0, 2), fp + Vector2(0, 2), Color(1.0, 1.0, 1.0, alpha), 1.0)
+	# Boîtier sucre d'orge (rouge & blanc) et pales givrées.
+	draw_rect(Rect2(-14, -10, 28, 10), Color(0.75, 0.14, 0.16))
+	for s in range(-12, 12, 8):
+		draw_rect(Rect2(s, -10, 4, 10), Color(0.95, 0.96, 0.98))
+	draw_rect(Rect2(-14, -10, 28, 2), Color(0.88, 0.96, 1.0))
 	for k in 3:
 		var a := _angle + k * TAU / 3.0
 		var largeur := absf(cos(a)) * 11.0
-		draw_rect(Rect2(-largeur, -8, largeur * 2.0, 2), Color(0.8, 0.82, 0.85))
-	draw_circle(Vector2(0, -5), 2.0, Color(0.9, 0.3, 0.3))
+		draw_rect(Rect2(-largeur, -8, largeur * 2.0, 2), Color(0.75, 0.95, 1.0))
+	draw_circle(Vector2(0, -5), 2.2, Color(0.98, 0.82, 0.25))

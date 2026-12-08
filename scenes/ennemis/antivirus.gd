@@ -5,22 +5,22 @@ extends CharacterBody2D
 ## Tout le nœud est construit dans le code : pas besoin de scène.
 
 const DESSIN := [
-	"..gggggggggggg..",
+	"......RRRRWW....",
+	"....RRRRRRRWW...",
+	"..WWWWWWWWWWWW..",
 	".gGGGGGGGGGGGGg.",
 	".gGWWWGGGGWWWGg.",
 	".gGWKKGGGGKKWGg.",
 	".gGWKKGGGGKKWGg.",
 	".gGGGGGGGGGGGGg.",
-	".gGGGGGGGGGGGGg.",
 	".gGGGKKKKKKGGGg.",
 	".gGGKGGGGGGKGGg.",
 	"..gGGGGGGGGGGg..",
-	"..gGGGWWWWGGGg..",
-	"...gGGWGGWGGg...",
-	"....gGGWWGGg....",
+	"..gGGGRRRRGGGg..",
+	"...gGGRYYRGGg...",
+	"....gGGRRGGg....",
 	".....gGGGGg.....",
 	"......gGGg......",
-	".......gg.......",
 ]
 
 @export var vitesse_patrouille: float = 40.0

@@ -9,15 +9,24 @@ script = ExtResource("1_hud")
 offset_right = 640.0
 offset_bottom = 16.0
 mouse_filter = 2
-color = Color(0.06, 0.14, 0.48, 1)
+color = Color(0.58, 0.09, 0.12, 1)
+
+[node name="BordOr" type="ColorRect" parent="BarreTitre"]
+layout_mode = 0
+offset_top = 15.0
+offset_right = 640.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.95, 0.78, 0.25, 1)
 
 [node name="Titre" type="Label" parent="BarreTitre"]
 layout_mode = 0
-offset_left = 4.0
-offset_right = 470.0
-offset_bottom = 16.0
+offset_left = 6.0
+offset_right = 468.0
+offset_bottom = 15.0
+theme_override_colors/font_color = Color(1, 0.96, 0.82, 1)
 theme_override_font_sizes/font_size = 8
-text = "PERE_NOEL_FINAL_v2_VRAIFINAL(3).exe  (Ne répond pas)"
+text = "★ PERE_NOEL_FINAL_v2_VRAIFINAL(3).exe  (Ne répond pas)"
 vertical_alignment = 1
 clip_text = true
 
@@ -25,7 +34,7 @@ clip_text = true
 layout_mode = 0
 offset_left = 470.0
 offset_right = 575.0
-offset_bottom = 16.0
+offset_bottom = 15.0
 theme_override_font_sizes/font_size = 8
 text = "Batterie : 100 %"
 horizontal_alignment = 2
@@ -35,7 +44,8 @@ vertical_alignment = 1
 layout_mode = 0
 offset_left = 580.0
 offset_right = 636.0
-offset_bottom = 16.0
+offset_bottom = 15.0
+theme_override_colors/font_color = Color(1, 0.9, 0.65, 1)
 theme_override_font_sizes/font_size = 8
 text = "_   []   X"
 horizontal_alignment = 2
@@ -43,20 +53,20 @@ vertical_alignment = 1
 
 [node name="LabelObjectif" type="Label" parent="."]
 offset_left = 6.0
-offset_top = 20.0
-offset_right = 220.0
-offset_bottom = 34.0
-theme_override_colors/font_color = Color(1, 0.95, 0.6, 1)
+offset_top = 24.0
+offset_right = 260.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(1, 0.94, 0.55, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 10
 text = "Cadeaux : 0 / 5"
 
 [node name="LabelAide" type="Label" parent="."]
-modulate = Color(1, 1, 1, 0.7)
+modulate = Color(1, 0.98, 0.92, 0.78)
 offset_left = 6.0
-offset_top = 34.0
-offset_right = 400.0
-offset_bottom = 68.0
+offset_top = 40.0
+offset_right = 410.0
+offset_bottom = 74.0
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 7
 text = "Q / D : bouger   Z / Espace : sauter   S : descendre vite   R : recommencer   Échap : menu
@@ -68,40 +78,41 @@ offset_top = 340.0
 offset_right = 640.0
 offset_bottom = 360.0
 mouse_filter = 2
-color = Color(0.78, 0.76, 0.7, 1)
+color = Color(0.09, 0.27, 0.15, 1)
 
 [node name="Bord" type="ColorRect" parent="BarreTaches"]
 layout_mode = 0
 offset_right = 640.0
-offset_bottom = 1.0
+offset_bottom = 2.0
 mouse_filter = 2
-color = Color(1, 1, 1, 1)
+color = Color(0.95, 0.98, 1, 1)
 
 [node name="BoutonDemarrer" type="ColorRect" parent="BarreTaches"]
 layout_mode = 0
 offset_left = 2.0
-offset_top = 2.0
-offset_right = 52.0
+offset_top = 3.0
+offset_right = 54.0
 offset_bottom = 18.0
 mouse_filter = 2
-color = Color(0.2, 0.55, 0.2, 1)
+color = Color(0.76, 0.13, 0.16, 1)
 
 [node name="Label" type="Label" parent="BarreTaches/BoutonDemarrer"]
 layout_mode = 0
-offset_right = 50.0
-offset_bottom = 16.0
+offset_right = 52.0
+offset_bottom = 15.0
+theme_override_colors/font_color = Color(1, 0.95, 0.72, 1)
 theme_override_font_sizes/font_size = 8
-text = "Démarrer"
+text = "★ Noël"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="LabelInfos" type="Label" parent="BarreTaches"]
 layout_mode = 0
 offset_left = 60.0
-offset_top = 1.0
-offset_right = 580.0
+offset_top = 2.0
+offset_right = 576.0
 offset_bottom = 19.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0.97, 0.95, 0.86, 1)
 theme_override_font_sizes/font_size = 8
 text = "Presse-papiers : (vide)     |     Corbeille : 0 élément"
 horizontal_alignment = 1
@@ -109,23 +120,31 @@ vertical_alignment = 1
 
 [node name="Heure" type="Label" parent="BarreTaches"]
 layout_mode = 0
-offset_left = 590.0
+offset_left = 578.0
 offset_top = 2.0
 offset_right = 638.0
-offset_bottom = 18.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+offset_bottom = 19.0
+theme_override_colors/font_color = Color(1, 0.92, 0.55, 1)
 theme_override_font_sizes/font_size = 8
-text = "23:12"
+text = "★ 23:12"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BoiteMessage" type="ColorRect" parent="."]
-offset_left = 150.0
+offset_left = 146.0
 offset_top = 64.0
-offset_right = 490.0
-offset_bottom = 104.0
+offset_right = 494.0
+offset_bottom = 106.0
 mouse_filter = 2
-color = Color(0.06, 0.14, 0.48, 1)
+color = Color(0.68, 0.11, 0.14, 1)
+
+[node name="NeigeBoite" type="ColorRect" parent="BoiteMessage"]
+layout_mode = 0
+offset_top = -2.0
+offset_right = 348.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(0.96, 0.99, 1, 1)
 
 [node name="Fond" type="ColorRect" parent="BoiteMessage"]
 layout_mode = 1
@@ -139,7 +158,7 @@ offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.86, 0.84, 0.79, 1)
+color = Color(0.98, 0.95, 0.88, 1)
 
 [node name="Label" type="Label" parent="BoiteMessage/Fond"]
 layout_mode = 1
@@ -150,7 +169,7 @@ offset_left = 4.0
 offset_right = -4.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0.15, 0.08, 0.08, 1)
 theme_override_font_sizes/font_size = 8
 text = "Message"
 horizontal_alignment = 1
@@ -158,23 +177,48 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="CarteTitre" type="ColorRect" parent="."]
-offset_left = 120.0
-offset_top = 120.0
-offset_right = 520.0
-offset_bottom = 230.0
+offset_left = 116.0
+offset_top = 116.0
+offset_right = 524.0
+offset_bottom = 234.0
 mouse_filter = 2
-color = Color(0.06, 0.14, 0.48, 0.92)
+color = Color(0.58, 0.09, 0.12, 0.95)
+
+[node name="CadreSapin" type="ColorRect" parent="CarteTitre"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.09, 0.28, 0.15, 0.96)
+
+[node name="NeigeCarte" type="ColorRect" parent="CarteTitre"]
+layout_mode = 0
+offset_top = -3.0
+offset_right = 408.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.96, 0.99, 1, 1)
 
 [node name="Label" type="Label" parent="CarteTitre"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -8.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.82, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 11
-text = "NIVEAU 1 / 5"
+text = "★ NIVEAU 1 / 5 ★"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

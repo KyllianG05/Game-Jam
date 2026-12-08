@@ -17,15 +17,23 @@ offset_top = -32.0
 offset_right = 48.0
 offset_bottom = 32.0
 mouse_filter = 2
-color = Color(0.06, 0.1, 0.3, 1)
+color = Color(0.11, 0.36, 0.18, 1)
+
+[node name="NeigeHaut" type="ColorRect" parent="."]
+offset_left = -48.0
+offset_top = -34.0
+offset_right = 48.0
+offset_bottom = -31.0
+mouse_filter = 2
+color = Color(0.96, 0.98, 1, 1)
 
 [node name="Fond" type="ColorRect" parent="."]
-offset_left = -47.0
-offset_top = -21.0
-offset_right = 47.0
-offset_bottom = 31.0
+offset_left = -46.0
+offset_top = -20.0
+offset_right = 46.0
+offset_bottom = 30.0
 mouse_filter = 2
-color = Color(0.86, 0.84, 0.79, 1)
+color = Color(0.98, 0.95, 0.88, 1)
 
 [node name="TitreBarre" type="ColorRect" parent="."]
 offset_left = -47.0
@@ -33,7 +41,7 @@ offset_top = -31.0
 offset_right = 47.0
 offset_bottom = -21.0
 mouse_filter = 2
-color = Color(0.1, 0.25, 0.75, 1)
+color = Color(0.76, 0.13, 0.16, 1)
 
 [node name="Titre" type="Label" parent="TitreBarre"]
 layout_mode = 0

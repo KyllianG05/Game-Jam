@@ -177,8 +177,8 @@ func donnees_niveau() -> Dictionary:
 		"titre": "Ma carte",
 		"sous_titre": "Une carte faite maison. Mamie est fière.",
 		"intro": "Ta carte ! Ramasse tous les cadeaux et rejoins Traineau.exe.",
-		"texte_fond": "MA CARTE",
-		"couleurs_fond": [Color(0.05, 0.25, 0.2), Color(0.1, 0.45, 0.35)],
+		"texte_fond": "★ MA CARTE DE NOËL ★",
+		"couleurs_fond": [Color(0.05, 0.24, 0.17), Color(0.10, 0.42, 0.26)],
 		"decharge": 0.8,
 		"bugs": ["lag", "inverse", "glace", "turbo", "lune", "espace", "sombre"] if bugs_actifs else [],
 		"icones": [
@@ -287,7 +287,7 @@ func _preparer_textures() -> void:
 func _draw() -> void:
 	var l := largeur()
 	var h := hauteur()
-	draw_rect(Rect2(0, 0, l * T, h * T), Color(0.0, 0.42, 0.45))
+	draw_rect(Rect2(0, 0, l * T, h * T), Color(0.07, 0.28, 0.19))
 	var couleur_grille := Color(1, 1, 1, 0.07)
 	for c in l + 1:
 		draw_line(Vector2(c * T, 0), Vector2(c * T, h * T), couleur_grille, 1.0)
@@ -317,27 +317,36 @@ func _dessiner_tuile(ch: String, r: Rect2, alpha: float = 1.0) -> void:
 		return
 	match ch:
 		"=":
-			draw_rect(r, Color(0.62, 0.6, 0.55, alpha))
-			draw_rect(Rect2(r.position, Vector2(T, 4)), Color(0.88, 0.86, 0.8, alpha))
+			draw_rect(r, Color(0.32, 0.18, 0.14, alpha))
+			draw_rect(Rect2(r.position + Vector2(0, 7), Vector2(T, 5)), Color(0.11, 0.36, 0.19, alpha))
+			draw_rect(Rect2(r.position, Vector2(T, 6)), Color(0.96, 0.98, 1.0, alpha))
+			draw_circle(r.position + Vector2(10, 15), 2.0, Color(1.0, 0.22, 0.22, alpha))
+			draw_circle(r.position + Vector2(22, 16), 2.0, Color(1.0, 0.86, 0.25, alpha))
 		"-":
-			draw_rect(Rect2(r.position, Vector2(T, 8)), Color(0.86, 0.87, 0.9, alpha))
+			draw_rect(Rect2(r.position, Vector2(T, 8)), Color(0.78, 0.14, 0.17, alpha))
+			draw_rect(Rect2(r.position, Vector2(8, 8)), Color(0.96, 0.95, 0.92, alpha))
+			draw_rect(Rect2(r.position + Vector2(16, 0), Vector2(8, 8)), Color(0.96, 0.95, 0.92, alpha))
+			draw_rect(Rect2(r.position, Vector2(T, 2)), Color(0.97, 0.99, 1.0, alpha))
 		"x":
-			draw_rect(r.grow(-3.0), Color(0.3, 0.05, 0.3, alpha))
+			draw_rect(r.grow(-3.0), Color(0.28, 0.06, 0.08, alpha))
 			draw_string(ThemeDB.fallback_font, r.position + Vector2(10, 22), "X", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.3, 0.3, alpha))
 		"D":
-			draw_rect(r, Color(0.85, 0.66, 0.2, alpha))
-			draw_rect(Rect2(r.position + Vector2(10, 12), Vector2(12, 10)), Color(0.3, 0.3, 0.36, alpha))
+			draw_rect(r, Color(0.16, 0.50, 0.24, alpha))
+			draw_rect(Rect2(r.position + Vector2(13, 0), Vector2(6, T)), Color(0.84, 0.16, 0.18, alpha))
+			draw_rect(Rect2(r.position + Vector2(0, 14), Vector2(T, 5)), Color(0.84, 0.16, 0.18, alpha))
+			draw_rect(Rect2(r.position + Vector2(10, 12), Vector2(12, 10)), Color(0.95, 0.76, 0.22, alpha))
 		"f", "F":
 			var n := 5 if ch == "f" else 8
-			draw_rect(Rect2(r.position + Vector2(0, -(n - 1) * T), Vector2(T, n * T)), Color(0.8, 0.95, 1.0, 0.12 * alpha))
-			draw_rect(Rect2(r.position + Vector2(2, 22), Vector2(28, 10)), Color(0.25, 0.27, 0.3, alpha))
+			draw_rect(Rect2(r.position + Vector2(0, -(n - 1) * T), Vector2(T, n * T)), Color(0.85, 0.97, 1.0, 0.15 * alpha))
+			draw_rect(Rect2(r.position + Vector2(2, 22), Vector2(28, 10)), Color(0.75, 0.14, 0.16, alpha))
 		"m", "v":
-			draw_rect(Rect2(r.position + Vector2(0, 2), Vector2(T, 8)), Color(0.9, 0.9, 1.0, alpha))
+			draw_rect(Rect2(r.position + Vector2(0, 2), Vector2(T, 8)), Color(0.78, 0.14, 0.16, alpha))
+			draw_rect(Rect2(r.position + Vector2(0, 1), Vector2(T, 2)), Color(0.96, 0.99, 1.0, alpha))
 			var fin := r.position + (Vector2(3 * T + 16, 6) if ch == "m" else Vector2(16, -4 * T + 6))
-			draw_line(r.position + Vector2(16, 6), fin, Color(1, 1, 0.4, 0.6 * alpha), 2.0)
+			draw_line(r.position + Vector2(16, 6), fin, Color(1, 0.9, 0.4, 0.7 * alpha), 2.0)
 		"P":
-			draw_rect(Rect2(r.position, Vector2(96, 64)), Color(0.85, 0.85, 0.85, 0.85 * alpha))
-			draw_rect(Rect2(r.position, Vector2(96, 10)), Color(0.06, 0.14, 0.48, alpha))
+			draw_rect(Rect2(r.position, Vector2(96, 64)), Color(0.98, 0.95, 0.88, 0.88 * alpha))
+			draw_rect(Rect2(r.position, Vector2(96, 10)), Color(0.76, 0.13, 0.16, alpha))
 		_:
 			draw_string(ThemeDB.fallback_font, r.position + Vector2(10, 22), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, blanc)
 
@@ -348,7 +357,7 @@ func _construire_interface() -> void:
 	var fond := CanvasLayer.new()
 	fond.layer = -1
 	var couleur := ColorRect.new()
-	couleur.color = Color(0.03, 0.08, 0.12)
+	couleur.color = Color(0.04, 0.13, 0.09)
 	couleur.size = Vector2(640, 360)
 	# Le fond ne doit pas « manger » les clics : sinon on ne peut pas dessiner.
 	couleur.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -358,9 +367,9 @@ func _construire_interface() -> void:
 	_ui = CanvasLayer.new()
 	add_child(_ui)
 	var barre := ColorRect.new()
-	barre.color = Color(0.06, 0.14, 0.48)
+	barre.color = Color(0.62, 0.10, 0.13)
 	var bande := ColorRect.new()
-	bande.color = Color(0.78, 0.76, 0.7)
+	bande.color = Color(0.96, 0.93, 0.85)
 	bande.position = Vector2(0, 16)
 	bande.size = Vector2(640, 22)
 	bande.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -368,7 +377,7 @@ func _construire_interface() -> void:
 	barre.mouse_filter = Control.MOUSE_FILTER_STOP
 	_ui.add_child(barre)
 	_ui.add_child(bande)
-	_ajouter_label("Créateur de niveaux  -  carte_perso.txt", Vector2(4, 1), 8, Color.WHITE)
+	_ajouter_label("★ Atelier du Père Noël - Créateur de niveaux (carte_perso.txt)", Vector2(6, 1), 8, Color(1, 0.96, 0.8))
 
 	var boutons := [
 		["Tester (Entrée)", tester], ["Sauver", sauver], ["Recharger", _recharger], ["Vider", _vider],
@@ -391,11 +400,17 @@ func _construire_interface() -> void:
 	_maj_bouton_bugs()
 
 	var bas := ColorRect.new()
-	bas.color = Color(0.78, 0.76, 0.7)
+	bas.color = Color(0.96, 0.93, 0.85)
 	bas.position = Vector2(0, 300)
 	bas.size = Vector2(640, 60)
 	bas.mouse_filter = Control.MOUSE_FILTER_STOP
 	_ui.add_child(bas)
+	var neige_bas := ColorRect.new()
+	neige_bas.color = Color(0.11, 0.34, 0.18)
+	neige_bas.position = Vector2(0, 299)
+	neige_bas.size = Vector2(640, 2)
+	neige_bas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(neige_bas)
 	for i in TUILES.size():
 		var b := Button.new()
 		var ch: String = TUILES[i][0]

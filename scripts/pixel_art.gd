@@ -19,6 +19,8 @@ const PALETTE := {
 	"C": Color("bfeaf5"),
 	"N": Color("a3acb6"), "n": Color("5f6770"),
 	"P": Color("f08fb0"),
+	"O": Color("f7882f"), "T": Color("5bc0eb"),
+	"V": Color("52d165"), "M": Color("fff6d6"),
 }
 
 static var _cache := {}

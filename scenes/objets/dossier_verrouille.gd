@@ -27,14 +27,20 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	# Dossier jaune foncé avec un gros cadenas.
-	draw_rect(Rect2(-16, -16, 32, 32), Color(0.55, 0.42, 0.12))
-	draw_rect(Rect2(-14, -12, 28, 26), Color(0.85, 0.66, 0.2))
-	draw_rect(Rect2(-14, -14, 12, 3), Color(0.85, 0.66, 0.2))
-	draw_rect(Rect2(-14, -12, 28, 2), Color(1.0, 0.85, 0.4))
-	draw_arc(Vector2(0, -1), 5.0, PI, TAU, 10, Color(0.25, 0.25, 0.3), 2.0)
-	draw_rect(Rect2(-7, -1, 14, 10), Color(0.3, 0.3, 0.36))
-	draw_rect(Rect2(-1, 2, 2, 4), Color(0.95, 0.85, 0.3))
+	# Dossier de Noël vert sapin noué d'un ruban rouge et d'un gros cadenas doré.
+	draw_rect(Rect2(-16, -16, 32, 32), Color(0.10, 0.34, 0.16))
+	draw_rect(Rect2(-14, -12, 28, 26), Color(0.16, 0.50, 0.24))
+	draw_rect(Rect2(-14, -14, 12, 3), Color(0.22, 0.62, 0.30))
+	# Rubans cadeaux rouges croisés
+	draw_rect(Rect2(-3, -12, 6, 26), Color(0.84, 0.16, 0.18))
+	draw_rect(Rect2(-14, -2, 28, 5), Color(0.84, 0.16, 0.18))
+	# Neige posée sur le haut du dossier
+	draw_rect(Rect2(-15, -16, 30, 3), Color(0.95, 0.98, 1.0))
+	# Cadenas doré
+	draw_arc(Vector2(0, -2), 5.0, PI, TAU, 10, Color(0.96, 0.80, 0.26), 2.0)
+	draw_rect(Rect2(-6, -2, 12, 10), Color(0.95, 0.76, 0.22))
+	draw_rect(Rect2(-5, -1, 10, 8), Color(0.82, 0.60, 0.14))
+	draw_rect(Rect2(-1, 1, 2, 4), Color(0.20, 0.12, 0.05))
 
 
 func zone() -> Rect2:

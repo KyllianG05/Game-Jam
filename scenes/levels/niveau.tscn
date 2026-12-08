@@ -37,19 +37,19 @@ horizontal_alignment = 2
 
 [node name="Neige" type="CPUParticles2D" parent="Fond"]
 position = Vector2(320, 10)
-amount = 70
+amount = 115
 lifetime = 9.0
 preprocess = 9.0
 emission_shape = 3
-emission_rect_extents = Vector2(330, 1)
-direction = Vector2(0, 1)
-spread = 20.0
-gravity = Vector2(0, 6)
-initial_velocity_min = 12.0
-initial_velocity_max = 28.0
-scale_amount_min = 1.0
-scale_amount_max = 2.0
-color = Color(1, 1, 1, 0.8)
+emission_rect_extents = Vector2(340, 1)
+direction = Vector2(-0.15, 1)
+spread = 24.0
+gravity = Vector2(0, 7)
+initial_velocity_min = 14.0
+initial_velocity_max = 32.0
+scale_amount_min = 1.2
+scale_amount_max = 2.6
+color = Color(0.96, 0.99, 1, 0.88)
 
 [node name="Objets" type="Node2D" parent="."]
 
