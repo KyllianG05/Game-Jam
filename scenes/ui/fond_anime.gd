@@ -6,7 +6,12 @@ const MAX_FENETRES := 8
 const DUREE_FENETRE := 2.4
 const TITRES_FENETRE := ["PERE_NOEL_FINAL.exe", "explorer.exe", "Setup_final.exe", "cmd.exe", "winword.exe"]
 
+## Défilement horizontal du quadrillage (px/s, vers la droite) et son opacité.
+var vitesse_defilement := 9.0
+var opacite_quadrillage := 0.05
+
 var _temps := 0.0
+var _defilement_x := 0.0
 var _delai := 0.0
 var _fenetres: Array[Control] = []
 
@@ -18,6 +23,7 @@ func _ready() -> void:
 ## titre_bug / message_bug vides = pas de debuff actif.
 func maj(delta: float, titre_bug: String, message_bug: String) -> void:
 	_temps += delta
+	_defilement_x += delta * vitesse_defilement
 	queue_redraw()
 	if titre_bug == "":
 		_delai = 0.0
@@ -30,8 +36,8 @@ func maj(delta: float, titre_bug: String, message_bug: String) -> void:
 
 func _draw() -> void:
 	var actif := not _fenetres.is_empty()
-	var couleur := Color(1.0, 0.35, 0.35, 0.10) if actif else Color(1, 1, 1, 0.05)
-	var decalage := Vector2(fmod(_temps * 9.0, 32.0), fmod(_temps * 5.0, 32.0))
+	var couleur := Color(1.0, 0.35, 0.35, 0.10) if actif else Color(1, 1, 1, opacite_quadrillage)
+	var decalage := Vector2(fmod(_defilement_x, 32.0), fmod(_temps * 5.0, 32.0))
 	for x in range(-32, 672, 32):
 		for y in range(-32, 392, 32):
 			draw_rect(Rect2(Vector2(x, y) + decalage, Vector2(2, 2)), couleur)

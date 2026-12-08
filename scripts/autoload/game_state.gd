@@ -9,6 +9,7 @@ signal batterie_vide
 
 const SCENE_TITRE := "res://scenes/menu/titre.tscn"
 const SCENE_NIVEAU := "res://scenes/levels/niveau.tscn"
+const SCENE_SECRET := "res://scenes/secret/enfants.tscn"
 
 ## Coût de chaque pouvoir, en pourcentage de batterie.
 const COUT_POUVOIRS := {
@@ -41,6 +42,13 @@ var drain_accelere := 0.0
 const FACTEUR_DRAIN_ACCELERE := 2.0
 ## Pour les tests : remplace les données du niveau (Dictionary) si défini.
 var niveau_test: Variant = null
+
+
+func _ready() -> void:
+	# On garde les touches par défaut du projet avant de les remplacer par les réglages du joueur.
+	for action in ACTIONS_TOUCHES:
+		_touches_defaut[action] = InputMap.action_get_events(action)
+	charger_options()
 
 
 func _process(delta: float) -> void:
@@ -171,6 +179,12 @@ func lancer_perso(donnees_niveau: Dictionary) -> void:
 	get_tree().change_scene_to_file(SCENE_NIVEAU)
 
 
+## Fosse secrète de « Le Bureau » : mini-scène cachée, puis retour au niveau (recommencé).
+func lancer_secret_enfants() -> void:
+	en_jeu = false
+	get_tree().change_scene_to_file.call_deferred(SCENE_SECRET)
+
+
 func ouvrir_editeur() -> void:
 	en_jeu = false
 	mode = "perso"
@@ -206,3 +220,108 @@ func proposer_record_infini(distance: int) -> bool:
 	cfg.set_value("infini", "distance", distance)
 	cfg.save(fichier_records)
 	return true
+
+
+# --- Options (son et touches) -----------------------------------------------
+
+const FICHIER_OPTIONS := "user://options.cfg"
+## Actions reconfigurables, avec leur nom affiché dans le menu Options.
+const ACTIONS_TOUCHES := {
+	"move_left": "Aller à gauche",
+	"move_right": "Aller à droite",
+	"jump": "Sauter",
+	"move_down": "Descendre",
+	"copy": "Copier",
+	"paste": "Coller",
+	"delete": "Supprimer",
+	"undo": "Annuler",
+	"restart": "Recommencer",
+}
+## Vrai au retour du menu Options : le titre affiche directement le menu, sans rejouer l'intro.
+var retour_depuis_options := false
+var son_actif := true
+## Volume en pourcentage (0 à 100).
+var volume := 100
+var _touches_defaut := {}
+
+
+func charger_options() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(FICHIER_OPTIONS) == OK:
+		son_actif = cfg.get_value("son", "actif", true)
+		volume = clampi(cfg.get_value("son", "volume", 100), 0, 100)
+		for action in ACTIONS_TOUCHES:
+			if cfg.has_section_key("touches", action):
+				var combinaisons: Array = cfg.get_value("touches", action)
+				InputMap.action_erase_events(action)
+				for c in combinaisons:
+					InputMap.action_add_event(action, _vers_evenement(c))
+	appliquer_audio()
+
+
+func sauver_options() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("son", "actif", son_actif)
+	cfg.set_value("son", "volume", volume)
+	for action in ACTIONS_TOUCHES:
+		var combinaisons: Array = []
+		for e in InputMap.action_get_events(action):
+			if e is InputEventKey:
+				combinaisons.append(_depuis_evenement(e))
+		cfg.set_value("touches", action, combinaisons)
+	cfg.save(FICHIER_OPTIONS)
+
+
+func appliquer_audio() -> void:
+	AudioServer.set_bus_mute(0, not son_actif)
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume / 100.0, 0.0001)))
+
+
+## Applique et sauvegarde les options.
+## touches : action -> Array d'InputEventKey (remplace les touches actuelles de chaque action).
+func appliquer_options(son: bool, pourcentage: int, touches: Dictionary) -> void:
+	son_actif = son
+	volume = clampi(pourcentage, 0, 100)
+	for action in touches:
+		InputMap.action_erase_events(action)
+		for e in touches[action]:
+			InputMap.action_add_event(action, e.duplicate())
+	appliquer_audio()
+	sauver_options()
+
+
+## Touches actuellement actives : action -> Array d'InputEventKey.
+func touches_actuelles() -> Dictionary:
+	var resultat := {}
+	for action in ACTIONS_TOUCHES:
+		resultat[action] = _touches_clavier(InputMap.action_get_events(action))
+	return resultat
+
+
+## Touches par défaut : action -> Array d'InputEventKey.
+func touches_par_defaut() -> Dictionary:
+	var resultat := {}
+	for action in ACTIONS_TOUCHES:
+		resultat[action] = _touches_clavier(_touches_defaut[action])
+	return resultat
+
+
+func _touches_clavier(evenements: Array) -> Array:
+	var resultat: Array = []
+	for e in evenements:
+		if e is InputEventKey:
+			resultat.append(e.duplicate())
+	return resultat
+
+
+func _depuis_evenement(e: InputEventKey) -> Array:
+	return [e.keycode, e.ctrl_pressed, e.alt_pressed, e.shift_pressed]
+
+
+func _vers_evenement(c: Array) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.keycode = c[0]
+	e.ctrl_pressed = c[1]
+	e.alt_pressed = c[2]
+	e.shift_pressed = c[3]
+	return e

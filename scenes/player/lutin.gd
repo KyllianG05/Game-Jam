@@ -53,6 +53,8 @@ var _timer_buffer: float = 0.0
 var _point_depart: Vector2
 var _frames: Dictionary
 var _temps_anim: float = 0.0
+var _pas_precedent := false
+var _pied := 0
 var _etait_au_sol: bool = true
 var _historique: Array = []
 var _rembobine: bool = false
@@ -181,6 +183,7 @@ func _gerer_saut() -> void:
 		_timer_buffer = 0.0
 		_timer_coyote = 0.0
 		_deformer(Vector2(1.6, 2.5))
+		Sfx.jouer("jump-1")
 
 
 ## Correction de coin : si la tête va cogner le bord d'une plateforme pendant un saut,
@@ -205,6 +208,7 @@ func _verifier_atterrissage() -> void:
 	var au_sol := is_on_floor()
 	if au_sol and not _etait_au_sol:
 		_deformer(Vector2(2.5, 1.5))
+		Sfx.jouer("land-1")
 	_etait_au_sol = au_sol
 
 
@@ -233,6 +237,7 @@ func blesser() -> bool:
 		return false
 	reapparaitre()
 	_invincible = 1.5
+	Sfx.jouer("error")
 	return true
 
 
@@ -251,6 +256,7 @@ func peut_rembobiner() -> bool:
 
 func rembobiner() -> void:
 	_rembobine = true
+	Sfx.jouer("whoosh")
 	sprite.modulate = Color(0.4, 1.0, 1.0, 0.75)
 
 
@@ -281,6 +287,10 @@ func _animer(delta: float, direction: float) -> void:
 	elif absf(velocity.x) > 10.0:
 		_temps_anim += delta
 		var pas := fmod(_temps_anim, 0.24) < 0.12
+		if pas != _pas_precedent:
+			_pas_precedent = pas
+			Sfx.jouer("footstep-1" if _pied == 0 else "footstep-2")
+			_pied = 1 - _pied
 		sprite.texture = _frames["course_1"] if pas else _frames["course_2"]
 	else:
 		_temps_anim = 0.0

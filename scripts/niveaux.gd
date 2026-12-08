@@ -21,6 +21,7 @@ extends RefCounted
 ##   D  dossier verrouillé (mur ; les cases D collées s'ouvrent ensemble)
 ##   @  icône secrète : la copier débloque une console (barre des tâches)
 ##   f  ventilateur (souffle sur 5 cases)   F  gros ventilateur (8 cases)
+##   Z  fosse secrète (dernière ligne, sans sol) : tomber dedans ouvre une scène cachée
 ##
 ## Options d'un niveau : "bugs": [...] => bugs aléatoires qui se déclenchent régulièrement :
 ##   "lag" (touches en retard), "inverse" (gauche/droite inversées), "glace" (ça glisse),
@@ -58,7 +59,7 @@ const LISTE := [
 			"......c......#...........D....",
 			"......#....#.............D....",
 			".L.n........s.....nc#....D.cE.",
-			"==============================",
+			"============ZZ================",
 		],
 	},
 	{

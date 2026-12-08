@@ -29,6 +29,9 @@ func _ready() -> void:
 	bloc_titre.visible = false
 	_frames = Art.frames_lutin()
 	lutin.texture = _frames["immobile"]
+	if GameState.retour_depuis_options:
+		GameState.retour_depuis_options = false
+		_afficher_titre()
 
 
 func _process(delta: float) -> void:
@@ -53,10 +56,13 @@ func _afficher_titre() -> void:
 
 # --- Menu ---------------------------------------------------------------------
 
+const SCENE_OPTIONS := "res://scenes/menu/options.tscn"
+
 const OPTIONS := [
 	["Mode Histoire", "5 niveaux : livrer les cadeaux avant minuit."],
 	["Mode Infini", "Aller le plus loin possible en ramassant des batteries."],
 	["Créateur de niveaux", "Dessiner sa propre carte, puis la jouer."],
+	["Options", "Son (volume, activation) et touches du clavier."],
 	["Quitter", "Éteindre l'ordinateur de Mamie (enfin)."],
 ]
 
@@ -113,6 +119,7 @@ func _sur_clic_option(event: InputEvent, i: int) -> void:
 
 
 func valider() -> void:
+	Sfx.jouer("confirm")
 	match choix:
 		0:
 			GameState.lancer_histoire()
@@ -121,6 +128,8 @@ func valider() -> void:
 		2:
 			GameState.ouvrir_editeur()
 		3:
+			get_tree().change_scene_to_file(SCENE_OPTIONS)
+		4:
 			get_tree().quit()
 
 
@@ -133,5 +142,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		valider()
 	elif event.is_action_pressed("jump") or event.is_action_pressed("ui_up"):
 		_selectionner(choix - 1)
+		Sfx.jouer("cursor-move")
 	elif event.is_action_pressed("move_down") or event.is_action_pressed("ui_down"):
 		_selectionner(choix + 1)
+		Sfx.jouer("cursor-move")

@@ -68,7 +68,7 @@ var souris_test: Variant = null
 ## Pour les tests : la caméra ne suit plus le lutin.
 var camera_libre := false
 
-# "jeu", "fin_niveau", "fin_jeu" ou "defaite"
+# "jeu", "fin_niveau", "fin_jeu", "defaite" ou "secret" (fosse secrète)
 var _etat := "jeu"
 var _presse_papier: Node2D = null
 var _cible: Node2D = null
@@ -104,6 +104,8 @@ var _mur_gauche: StaticBody2D = null
 var _cases_construites := 0
 var distance_infini := 0
 var _x_depart_infini := 0.0
+## Copies collées : [objet, instant (_temps)]. Sert à les retirer en cas d'annulation.
+var _collages: Array = []
 
 
 func _ready() -> void:
@@ -118,6 +120,8 @@ func _ready() -> void:
 	_construire()
 	_preparer_fond()
 	_preparer_camera()
+	if donnees.get("infini", false) or GameState.mode == "histoire":
+		_jouer_musique()
 
 	hud.maj_infos("", 0)
 	hud.commande_soumise.connect(_sur_commande)
@@ -154,6 +158,15 @@ func _exit_tree() -> void:
 	_liberer_sauvegarde()
 	if _presse_papier != null:
 		_presse_papier.free()
+
+
+func _jouer_musique() -> void:
+	var lecteur := AudioStreamPlayer.new()
+	var musique: AudioStreamMP3 = load("res://assets/sons/dominic251-city-468656.mp3")
+	musique.loop = false
+	lecteur.stream = musique
+	add_child(lecteur)
+	lecteur.play()
 
 
 # --- Construction du niveau -------------------------------------------------
@@ -246,6 +259,8 @@ func _construire_carte(carte: Array, decalage: int) -> void:
 					_placer(SCENE_POPUP.instantiate(), coin + Vector2(48.0, 32.0))
 				"k":
 					_placer(SCENE_CHAINE.instantiate(), centre)
+				"Z":
+					_creer_fosse_secrete(centre.x)
 				"b", "C", "n":
 					var bonus := SCENE_BONUS.instantiate()
 					bonus.genre = {"b": "chargeur", "C": "restauration", "n": "note"}[ch]
@@ -284,6 +299,26 @@ func _placer(noeud: Node2D, position_noeud: Vector2) -> Node2D:
 	noeud.position = position_noeud
 	objets.add_child(noeud)
 	return noeud
+
+
+## Fosse secrète (Z, dernière ligne) : le lutin qui y tombe ouvre une scène cachée.
+func _creer_fosse_secrete(x: float) -> void:
+	var zone := Area2D.new()
+	zone.position = Vector2(x, hauteur + 30.0)
+	var forme := RectangleShape2D.new()
+	forme.size = Vector2(T, 60)
+	var collision := CollisionShape2D.new()
+	collision.shape = forme
+	zone.add_child(collision)
+	zone.body_entered.connect(_sur_fosse_secrete)
+	objets.add_child(zone)
+
+
+func _sur_fosse_secrete(corps: Node2D) -> void:
+	if _etat != "jeu" or not corps.is_in_group("joueur"):
+		return
+	_etat = "secret"
+	GameState.lancer_secret_enfants()
 
 
 ## Crée un morceau de sol (=) ou une barre d'outils traversable (-) de n cases.
@@ -334,6 +369,10 @@ func _preparer_fond() -> void:
 	texture.fill_to = Vector2(0, 1)
 	fond_degrade.texture = texture
 	fond_texte.text = donnees.get("texte_fond", "")
+	# Mode infini : le décor avance en continu vers la droite, un peu plus marqué.
+	if donnees.get("infini", false):
+		fond_anime.vitesse_defilement = 12.0
+		fond_anime.opacite_quadrillage = 0.12
 
 
 func _preparer_camera() -> void:
@@ -539,6 +578,7 @@ func _copier() -> void:
 	_presse_papier.modulate = Color.WHITE
 	hud.maj_infos(_presse_papier.nom, _corbeille)
 	hud.afficher_message("« %s » copié. Ctrl+V pour coller là où vous visez." % _presse_papier.nom)
+	Sfx.jouer("click-2")
 
 
 func _coller() -> void:
@@ -563,6 +603,8 @@ func _coller() -> void:
 	copie.position = position_collage
 	objets.add_child(copie)
 	copie.apparaitre()
+	_collages.append([copie, _temps])
+	Sfx.jouer("pop")
 
 
 func _annuler() -> void:
@@ -572,8 +614,23 @@ func _annuler() -> void:
 	if not GameState.consommer_pouvoir("undo"):
 		_batterie_insuffisante()
 		return
+	_retirer_collages_recents()
 	lutin.rembobiner()
 	hud.afficher_message("Ctrl+Z : annulation des 3 dernières secondes.", 1.5)
+
+
+## Fait disparaître (avec l'animation) les copies collées pendant la fenêtre d'annulation.
+func _retirer_collages_recents() -> void:
+	for entree in _collages:
+		var copie: Node2D = entree[0] if is_instance_valid(entree[0]) else null
+		if copie == null or copie.has_meta("supprime"):
+			continue
+		if _temps - float(entree[1]) <= lutin.duree_historique:
+			if copie.has_method("supprimer"):
+				copie.supprimer()
+			else:
+				copie.queue_free()
+	_collages.clear()
 
 
 func _supprimer() -> void:
@@ -614,6 +671,7 @@ func _supprimer() -> void:
 		texte = "« %s » envoyé à la Corbeille." % _cible.nom
 	_corbeille += 1
 	_cible.supprimer()
+	Sfx.jouer("cancel")
 	_cible = null
 	hud.maj_infos(_presse_papier.nom if _presse_papier != null else "", _corbeille)
 	hud.afficher_message(texte)
@@ -883,6 +941,7 @@ func est_en_lag() -> bool:
 
 func _batterie_insuffisante() -> void:
 	hud.afficher_message("Erreur : batterie insuffisante pour cette opération.")
+	Sfx.jouer("error")
 
 
 # --- Console cachée ---------------------------------------------------------
