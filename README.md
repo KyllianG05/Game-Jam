@@ -1,4 +1,4 @@
-# Merry CrashMas
+# Lutin_404
 
 Un jeu de plateforme en pixel art, réalisé en Game Jam en TEC 3. Le logiciel de livraison du Père Noël tourne sur le vieil ordinateur de Mamie Josette : Lutin_404 doit traverser les niveaux avant que la batterie ne meure.
 

@@ -1387,7 +1387,7 @@ func terminer_niveau() -> void:
 		_etat = "fin_jeu"
 		var total := int(GameState.temps_total)
 		hud.afficher_fin(
-			"MERRY CRASHMAS !\n\n"
+			"LUTIN_404 !\n\n"
 			+ "Tous les cadeaux ont été livrés. La mise à jour est reportée à 2031.\n"
 			+ "Mamie n'a rien remarqué (elle dormait devant la télé).\n\n"
 			+ "Temps total : %d min %02d s\n" % [total / 60, total % 60]
